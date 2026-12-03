@@ -1,5 +1,9 @@
 # MapTiler Client Changelog
 
+## Next
+### Others
+- Demos read the MapTiler API key from `VITE_MAPTILER_API_KEY` in a git-ignored `.env.local` at the root of the repo.
+
 ## 4.2.0
 - Support @maptiler/sdk v4: the dependency range is now `3.2.3 - 4`, so new installs get SDK v4 (4.2.1), while an app that depends on SDK v3 keeps using it. See the [SDK changelog](https://github.com/maptiler/maptiler-sdk-js/blob/main/CHANGELOG.md#400) for what changed in v4.
 - With SDK v4, the re-exported `MapStyle` points to the new v4 map styles: `MapStyle.STREETS`, `OUTDOOR`, `WINTER`, `SATELLITE`, `HYBRID`, `TOPO`, `DATAVIZ`, `BACKDROP`, `OCEAN`, `AQUARELLE` and `LANDSCAPE` now look different, and `MapStyle.STREETS.LIGHT`, `MapStyle.STREETS.NIGHT` and `MapStyle.TOPO.SHINY` no longer exist. The default style, used when no `style` is given, is unchanged. To keep the previous styles, either use their `_V2` names with SDK v4 (for example `MapStyle.STREETS_V2.LIGHT`), or add `@maptiler/sdk@3` to your own dependencies.
