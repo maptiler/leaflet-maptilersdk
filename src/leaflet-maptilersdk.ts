@@ -313,9 +313,15 @@ export const MaptilerLayer = L.Layer.extend({
       let tileJsonContent = { logo: null };
 
       try {
-        const possibleSources = Object.keys(this._maptilerMap.style.sourceCaches)
-          .map((sourceName) => this._maptilerMap.getSource(sourceName))
-          .filter((s) => s && "url" in s && typeof s.url === "string" && s?.url.includes("tiles.json"));
+        // `style.sourceCaches` is no longer available in MapLibre v6, the style specification is read instead
+        const possibleSources = Object.values(this._maptilerMap.getStyle().sources).filter(
+          (s: unknown) =>
+            s !== null &&
+            typeof s === "object" &&
+            "url" in s &&
+            typeof s.url === "string" &&
+            s.url.includes("tiles.json"),
+        ) as { url: string }[];
 
         const styleUrl = new URL(possibleSources[0].url);
 
@@ -348,8 +354,6 @@ export const MaptilerLayer = L.Layer.extend({
         this._map.getContainer().appendChild(maptilerLink);
       }
     });
-
-    this._maptilerMap.transform.freezeElevation = true;
 
     // if the geolocate MapTiiler SDK option was given, then we need to propagate the actual center to Leaflet map
     if (this.options.geolocate) {
@@ -442,7 +446,9 @@ export const MaptilerLayer = L.Layer.extend({
 
     this._transformGL();
 
-    if (this._maptilerMap.transform.width !== size.x || this._maptilerMap.transform.height !== size.y) {
+    // `map.transform` is no longer public in MapLibre v6, the canvas has the size the map was last resized to
+    const canvas = this._maptilerMap.getCanvas();
+    if (canvas.clientWidth !== size.x || canvas.clientHeight !== size.y) {
       this._container.style.width = `${size.x}px`;
       this._container.style.height = `${size.y}px`;
       if (this._maptilerMap._resize !== null && this._maptilerMap._resize !== undefined) {
