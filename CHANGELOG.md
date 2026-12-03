@@ -1,5 +1,9 @@
 # MapTiler Client Changelog
 
+## Next
+### Others
+- Demos read the MapTiler API key from `VITE_MAPTILER_API_KEY` in a git-ignored `.env.local` at the root of the repo.
+
 ## 4.1.1
 - Constrain maxbounds on Leaflet to those of MapLibre / Maptiler ensure layers are reconclied in terms of position properly. Fixes [30](https://github.com/maptiler/leaflet-maptilersdk/issues/30)
 
