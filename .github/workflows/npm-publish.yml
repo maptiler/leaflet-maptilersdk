@@ -40,6 +40,13 @@ jobs:
         run: exit 1
 
         id: check-build-status
+      # Everything in `build` is uploaded to the CDN: fail before publishing anything if a bundle is missing
+      - name: Check CDN bundles
+        run: |
+          for file in leaflet-maptilersdk.umd.min.js leaflet-maptilersdk.min.mjs; do
+            test -s "build/$file" || { echo "::error::build/$file is missing"; exit 1; }
+          done
+
       - name: Publish NPM package (regular)
         if: "!github.event.release.prerelease"
         run: |
@@ -53,6 +60,8 @@ jobs:
       - name: Get Package version
         id: version
         run: echo "PACKAGE_VERSION=$(node -p "require('./package.json').version")" >> $GITHUB_ENV
+
+      # Uploads the UMD bundle (leaflet-maptilersdk.umd.min.js) and the ES module bundle (leaflet-maptilersdk.min.mjs)
       - name: Publish to CDN Cloudflar R2
         uses: ryand56/r2-upload-action@v1.4
         with:

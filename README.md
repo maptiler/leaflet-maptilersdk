@@ -91,6 +91,8 @@ The ES module bundle imports `leaflet` and `@maptiler/sdk`, so an import map poi
 
 Unlike the UMD bundle, the ES module bundle does not add anything to the global `L`.
 
+`<VERSION>` is a release version prefixed with `v`, such as `v4.1.1`.
+
 <br>
 
 ## 🚀 Basic Usage

@@ -11,6 +11,7 @@ const isProduction = process.env.NODE_ENV === "production";
 // In library mode, Vite leaves whitespace and comments in ES output to keep it tree-shakable by the consumer's bundler.
 // This file is served as is, so it is fully minified instead, after Vite's own (partial) minification.
 // The same browser target as Vite's build is used, so the minifier doesn't introduce newer syntax.
+// It is minified in development too (`npm run dev`), as the file name says, with source maps.
 function minifyEsBundle(): Plugin {
   let target: string | string[] | undefined;
   return {
@@ -21,7 +22,6 @@ function minifyEsBundle(): Plugin {
     renderChunk: {
       order: 'post',
       handler(code, chunk) {
-        if (!isProduction) return null;
         return transformWithEsbuild(code, chunk.fileName, { minify: true, format: 'esm', sourcemap: true, target });
       },
     },
@@ -32,9 +32,10 @@ export default defineConfig({
   mode: isProduction ? "production" : "development",
   build: {
     outDir: "build",
-    // the UMD build writes to the same folder
+    // written next to the UMD build in `build`, which is uploaded to the CDN as a whole,
+    // so this build must run after the UMD one (which empties `build` first)
     emptyOutDir: false,
-    minify: isProduction,
+    minify: true,
     sourcemap: true,
     lib: {
       entry: resolve(__dirname, 'src/leaflet-maptilersdk.ts'),
@@ -42,10 +43,8 @@ export default defineConfig({
       formats: ['es'],
     },
     rollupOptions: {
-      external: [
-        "leaflet",
-        "@maptiler/sdk",
-      ],
+      // subpaths included, so that a runtime import added later stays external instead of bundling a second copy
+      external: [/^leaflet(\/|$)/, /^@maptiler\/sdk(\/|$)/],
     },
   },
   plugins: [minifyEsBundle()],
