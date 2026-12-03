@@ -1,9 +1,41 @@
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { defineConfig } from "vite";
+
+// Served as they are, without Vite transforms, as the CDN would: Vite would otherwise resolve the bundle's bare
+// `leaflet` and `@maptiler/sdk` imports itself, and add its client script ahead of the demo page's import map.
+const servedAsIs: Record<string, string> = {
+  "/demos/esm-cdn.html": "text/html",
+  "/build/leaflet-maptilersdk.min.mjs": "text/javascript",
+  "/build/leaflet-maptilersdk.min.mjs.map": "application/json",
+};
 
 export default defineConfig({
   // `.env.local` (e.g. `VITE_MAPTILER_API_KEY`) is read from the root of the repo
   envDir: __dirname,
   plugins: [
+    {
+      name: 'serve-esm-cdn-as-is',
+      configureServer: (server) => {
+        server.middlewares.use(async (req, res, next) => {
+          const path = req.url?.split("?")[0] ?? "";
+          const contentType = servedAsIs[path];
+          if (!contentType) {
+            return next();
+          }
+
+          try {
+            const content = await readFile(resolve(__dirname, `.${path}`));
+            res.setHeader("Content-Type", contentType);
+            res.setHeader("Cache-Control", "no-cache");
+            res.end(content);
+          } catch {
+            res.statusCode = 404;
+            res.end(`${path} not found, run \`npm run build:esm-cdn\``);
+          }
+        });
+      },
+    },
     {
       name: 'url-override',
       /**

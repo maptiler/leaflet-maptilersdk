@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>ES module CDN build</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html,
+    body,
+    #map {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+  </style>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css" rel="stylesheet" />
+
+  <!--
+    The dev server serves this page and the bundle as they are (no Vite transforms), as the CDN would,
+    so the bundle's bare `leaflet` and `@maptiler/sdk` imports are resolved by this import map.
+  -->
+  <script type="importmap">
+    {
+      "imports": {
+        "leaflet": "https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js",
+        "@maptiler/sdk": "https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.min.mjs"
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <div id="map"></div>
+
+  <script type="module">
+    import * as L from "leaflet";
+    // Built by `npm run build:esm-cdn`, `npm run dev` rebuilds it on change
+    import { maptilerLayer, MapStyle, Language } from "../build/leaflet-maptilersdk.min.mjs";
+    import { getApiKey } from "./demo-utils.js";
+
+    const map = L.map('map').setView([40.7468, -73.98775], 13);
+
+    L.marker([40.7468, -73.98775])
+      .bindPopup("Hello <b>Leaflet with MapTiler SDK</b>!<br>Loaded from the ES module bundle.")
+      .addTo(map)
+      .openPopup();
+
+    const apiKey = getApiKey();
+
+    maptilerLayer({
+      apiKey,
+      maptilerLogo: true,
+      style: MapStyle.OUTDOOR,
+      language: Language.VISITOR,
+    }).addTo(map);
+  </script>
+</body>
+
+</html>
