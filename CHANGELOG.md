@@ -4,7 +4,12 @@
 ### ⚠️ Breaking Changes
 - Updates `@maptiler/sdk` to v5 (MapLibre GL JS v6). With the UMD bundle, load the MapTiler SDK v5 UMD bundle. Sites with a Content Security Policy need `worker-src 'self' blob: https://cdn.maptiler.com`, see the [MapTiler SDK changelog](https://github.com/maptiler/maptiler-sdk-js/blob/main/CHANGELOG.md).
 
+### ✨ New Features
+- Adds an ES module build on the MapTiler CDN, `leaflet-maptilersdk.min.mjs`, to import the plugin straight from a browser without a bundler. As with the UMD bundle, Leaflet and `@maptiler/sdk` are not bundled: an import map points them to Leaflet's ES module build and to the SDK's ES module bundle on the CDN (`maptiler-sdk.min.mjs`).
+
 ### Others
+- Imports Leaflet as a namespace (`import * as L`), as Leaflet's ES module build has no default export.
+- Readme: fixes the UMD bundle file name (`leaflet-maptilersdk.umd.min.js`, `leaflet-maptilersdk.js` is not on the CDN).
 - No longer uses `map.transform` and `style.sourceCaches`, removed in MapLibre v6: the layer size is checked against the map canvas, and the TileJSON for the logo is found from the style's sources.
 - Demos load MapTiler SDK v5 from the CDN.
 - Demos read the MapTiler API key from `VITE_MAPTILER_API_KEY` in a git-ignored `.env.local` at the root of the repo.
