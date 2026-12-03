@@ -1,7 +1,12 @@
 # MapTiler Client Changelog
 
 ## Next
+### ⚠️ Breaking Changes
+- Updates `@maptiler/sdk` to v5 (MapLibre GL JS v6). With the UMD bundle, load the MapTiler SDK v5 UMD bundle. Sites with a Content Security Policy need `worker-src 'self' blob: https://cdn.maptiler.com`, see the [MapTiler SDK changelog](https://github.com/maptiler/maptiler-sdk-js/blob/main/CHANGELOG.md).
+
 ### Others
+- No longer uses `map.transform` and `style.sourceCaches`, removed in MapLibre v6: the layer size is checked against the map canvas, and the TileJSON for the logo is found from the style's sources.
+- Demos load MapTiler SDK v5 from the CDN.
 - Demos read the MapTiler API key from `VITE_MAPTILER_API_KEY` in a git-ignored `.env.local` at the root of the repo.
 
 ## 4.1.1

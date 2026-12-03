@@ -40,19 +40,23 @@ Add a layer to your Leaflet app that displays [MapTiler SDK](https://docs.maptil
 npm install @maptiler/leaflet-maptilersdk
 ```
 
+The plugin uses MapTiler SDK v5 (MapLibre GL JS v6), installed with it.
+
 ### From CDN with the UMD bundle
 
 ```html
 <!-- MapTiler SDK -->
-<script src="https://cdn.maptiler.com/maptiler-sdk-js/v3.9.0/maptiler-sdk.umd.min.js"></script>
+<script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
 <link
-  href="https://cdn.maptiler.com/maptiler-sdk-js/v3.9.0/maptiler-sdk.css"
+  href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css"
   rel="stylesheet"
 />
 
 <!-- Leaflet plugin for MapTiler SDK Layers -->
 <script src="https://cdn.maptiler.com/leaflet-maptilersdk/v4.1.1/leaflet-maptilersdk.js"></script>
 ```
+
+The UMD bundle expects the MapTiler SDK v5 UMD bundle to be loaded first. See the [MapTiler SDK changelog](https://github.com/maptiler/maptiler-sdk-js/blob/main/CHANGELOG.md) for the MapLibre worker files and CSP directives (`worker-src 'self' blob: https://cdn.maptiler.com`) that SDK v5 needs.
 
 <br>
 
@@ -71,9 +75,9 @@ The UMD _leaflet-maptilersdk_ bundle is not packaged with Leaflet nor with MapTi
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <!-- MapTiler SDK -->
-<script src="https://cdn.maptiler.com/maptiler-sdk-js/v3.9.0/maptiler-sdk.umd.min.js"></script>
+<script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
 <link
-  href="https://cdn.maptiler.com/maptiler-sdk-js/v3.9.0/maptiler-sdk.css"
+  href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css"
   rel="stylesheet"
 />
 
