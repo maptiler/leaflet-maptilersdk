@@ -19,7 +19,7 @@
   ],
   "scripts": {
     "biome": "biome check --max-diagnostics=1000",
-    "biome:fix": "npx @biomejs/biome check --max-diagnostics=1000 --write",
+    "biome:fix": "npx @biomejs/biome check --max-diagnostics=1000 --no-errors-on-unmatched --write",
     "build": "npm run build:es && npm run build:umd",
     "build:umd": "vite build -c vite.config-umd.js",
     "build:es": "vite build -c vite.config-es.js",
