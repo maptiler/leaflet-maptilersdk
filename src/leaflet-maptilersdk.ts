@@ -1,4 +1,5 @@
-import L from "leaflet";
+// Namespace import, as Leaflet's ES module build (used by the ES module CDN bundle through an import map) has no default export
+import * as L from "leaflet";
 import {
   type HeatmapLayerOptions,
   type LanguageInfo,

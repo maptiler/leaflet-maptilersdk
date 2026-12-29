@@ -53,10 +53,45 @@ The plugin uses MapTiler SDK v5 (MapLibre GL JS v6), installed with it.
 />
 
 <!-- Leaflet plugin for MapTiler SDK Layers -->
-<script src="https://cdn.maptiler.com/leaflet-maptilersdk/v4.1.1/leaflet-maptilersdk.js"></script>
+<script src="https://cdn.maptiler.com/leaflet-maptilersdk/v4.1.1/leaflet-maptilersdk.umd.min.js"></script>
 ```
 
 The UMD bundle expects the MapTiler SDK v5 UMD bundle to be loaded first. See the [MapTiler SDK changelog](https://github.com/maptiler/maptiler-sdk-js/blob/main/CHANGELOG.md) for the MapLibre worker files and CSP directives (`worker-src 'self' blob: https://cdn.maptiler.com`) that SDK v5 needs.
+
+### From CDN with the ES module bundle
+
+The ES module bundle imports `leaflet` and `@maptiler/sdk`, so an import map points them to Leaflet's ES module build and to the MapTiler SDK's own ES module bundle, which the page imports as well:
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css" rel="stylesheet" />
+
+<script type="importmap">
+  {
+    "imports": {
+      "leaflet": "https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js",
+      "@maptiler/sdk": "https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.min.mjs"
+    }
+  }
+</script>
+
+<script type="module">
+  import * as L from "leaflet";
+  import { maptilerLayer, MapStyle } from "https://cdn.maptiler.com/leaflet-maptilersdk/<VERSION>/leaflet-maptilersdk.min.mjs";
+
+  const map = L.map("map").setView([46.948, 7.447], 13);
+
+  maptilerLayer({
+    // Get your free API key at https://cloud.maptiler.com
+    apiKey: "YOUR_MAPTILER_API_KEY",
+    style: MapStyle.STREETS,
+  }).addTo(map);
+</script>
+```
+
+Unlike the UMD bundle, the ES module bundle does not add anything to the global `L`.
+
+`<VERSION>` is a release version prefixed with `v`, such as `v4.1.1`.
 
 <br>
 
@@ -82,7 +117,7 @@ The UMD _leaflet-maptilersdk_ bundle is not packaged with Leaflet nor with MapTi
 />
 
 <!-- Leaflet plugin for MapTiler SDK Layers -->
-<script src="https://cdn.maptiler.com/leaflet-maptilersdk/v4.1.1/leaflet-maptilersdk.js"></script>
+<script src="https://cdn.maptiler.com/leaflet-maptilersdk/v4.1.1/leaflet-maptilersdk.umd.min.js"></script>
 ```
 
 Then, in the HTML `<body>`, declare the container that will host the map:
