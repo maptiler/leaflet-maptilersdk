@@ -69,17 +69,12 @@
   <script src="../build/leaflet-maptilersdk.umd.min.js"></script>
   <script type="text/javascript" src="us-states.js"></script>
 
-  <script type="text/javascript">
+  <script type="module">
+    import { getApiKey } from "./demo-utils.js";
+
     const map = L.map('map').setView([37.8, -96], 5);
 
-    const apiKey = new URLSearchParams(location.search).get("key") || "API_KEY";
-
-    if (apiKey === "API_KEY") {
-      const errorMessage = "MapTiler API key is missing. Please use URL `key` parameter to set it (`?key=XXXXX`).";
-      
-      alert(errorMessage);
-      throw new Error(errorMessage);
-    }
+    const apiKey = getApiKey();
 
     const mtLayer = L.maptiler.maptilerLayer({
       apiKey,
