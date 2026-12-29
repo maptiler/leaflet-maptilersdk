@@ -44,9 +44,9 @@ npm install @maptiler/leaflet-maptilersdk
 
 ```html
 <!-- MapTiler SDK -->
-<script src="https://cdn.maptiler.com/maptiler-sdk-js/v3.9.0/maptiler-sdk.umd.min.js"></script>
+<script src="https://cdn.maptiler.com/maptiler-sdk-js/v4.2.1/maptiler-sdk.umd.min.js"></script>
 <link
-  href="https://cdn.maptiler.com/maptiler-sdk-js/v3.9.0/maptiler-sdk.css"
+  href="https://cdn.maptiler.com/maptiler-sdk-js/v4.2.1/maptiler-sdk.css"
   rel="stylesheet"
 />
 
@@ -71,9 +71,9 @@ The UMD _leaflet-maptilersdk_ bundle is not packaged with Leaflet nor with MapTi
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <!-- MapTiler SDK -->
-<script src="https://cdn.maptiler.com/maptiler-sdk-js/v3.9.0/maptiler-sdk.umd.min.js"></script>
+<script src="https://cdn.maptiler.com/maptiler-sdk-js/v4.2.1/maptiler-sdk.umd.min.js"></script>
 <link
-  href="https://cdn.maptiler.com/maptiler-sdk-js/v3.9.0/maptiler-sdk.css"
+  href="https://cdn.maptiler.com/maptiler-sdk-js/v4.2.1/maptiler-sdk.css"
   rel="stylesheet"
 />
 

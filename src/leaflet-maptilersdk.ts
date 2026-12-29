@@ -199,6 +199,9 @@ export const MaptilerLayer = L.Layer.extend({
     const paneName = this.getPaneName();
     map.getPane(paneName)?.removeChild(this._container);
 
+    this._maptilerLink?.remove();
+    this._maptilerLink = null;
+
     this._maptilerMap.remove();
     this._maptilerMap = null;
   },
@@ -280,11 +283,6 @@ export const MaptilerLayer = L.Layer.extend({
       ];
     })();
 
-    // Leaflet expects LatLng
-    this._map.setMaxBounds(
-      L.latLngBounds(L.latLng(maxBounds[0][1], maxBounds[0][0]), L.latLng(maxBounds[1][1], maxBounds[1][0])),
-    );
-
     const options = {
       maxBounds,
       ...this.options,
@@ -301,7 +299,8 @@ export const MaptilerLayer = L.Layer.extend({
       options.zoom = undefined;
     }
 
-    this._maptilerMap = new MapSDK(options);
+    const maptilerMap = new MapSDK(options);
+    this._maptilerMap = maptilerMap;
 
     this._maptilerMap.telemetry.registerModule(name, version);
 
@@ -313,7 +312,7 @@ export const MaptilerLayer = L.Layer.extend({
       let tileJsonContent = { logo: null };
 
       try {
-        const possibleSources = Object.keys(this._maptilerMap.style.sourceCaches)
+        const possibleSources = Object.keys(this._maptilerMap.getStyle()?.sources ?? {})
           .map((sourceName) => this._maptilerMap.getSource(sourceName))
           .filter((s) => s && "url" in s && typeof s.url === "string" && s?.url.includes("tiles.json"));
 
@@ -327,6 +326,11 @@ export const MaptilerLayer = L.Layer.extend({
         tileJsonContent = await tileJsonRes.json();
       } catch (e) {
         // No tiles.json found (should not happen on maintained styles)
+      }
+
+      // the layer may have been removed, or removed and added again, while tiles.json was loading
+      if (this._maptilerMap !== maptilerMap) {
+        return;
       }
 
       if (tileJsonContent.logo || options.maptilerLogo) {
@@ -346,6 +350,7 @@ export const MaptilerLayer = L.Layer.extend({
         maptilerLogo.height = 30;
         maptilerLink.appendChild(maptilerLogo);
         this._map.getContainer().appendChild(maptilerLink);
+        this._maptilerLink = maptilerLink;
       }
     });
 
@@ -372,6 +377,13 @@ export const MaptilerLayer = L.Layer.extend({
     if (this.options.className) {
       L.DomUtil.addClass(canvas, this.options.className);
     }
+
+    // Leaflet expects LatLng.
+    // This must come after the MapTiler SDK map is created: when the view reaches beyond the bounds,
+    // Leaflet pans right away, and the "move" event calls `_update`.
+    this._map.setMaxBounds(
+      L.latLngBounds(L.latLng(maxBounds[0][1], maxBounds[0][0]), L.latLng(maxBounds[1][1], maxBounds[1][0])),
+    );
 
     // Helper: heatmap
     this.addHeatmap = (
@@ -427,6 +439,11 @@ export const MaptilerLayer = L.Layer.extend({
   },
 
   _update: function () {
+    // Leaflet's throttle can still run a queued update after the layer was removed
+    if (!this._map || !this._maptilerMap) {
+      return;
+    }
+
     // update the offset so we can correct for it later when we zoom
     this._offset = this._map.containerPointToLayerPoint([0, 0]);
 
@@ -511,6 +528,11 @@ export const MaptilerLayer = L.Layer.extend({
 
   _transitionEnd: function () {
     L.Util.requestAnimFrame(() => {
+      // the layer may have been removed before this frame
+      if (!this._map || !this._maptilerMap) {
+        return;
+      }
+
       const zoom = this._map.getZoom();
       const center = this._map.getCenter();
       const offset = this._map.latLngToContainerPoint(this._map.getBounds().getNorthWest());
