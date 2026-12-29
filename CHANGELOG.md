@@ -1,6 +1,8 @@
 # MapTiler Client Changelog
 
 ## Next
+- Support @maptiler/sdk v4: the dependency range is now `3.2.3 - 4`, so new installs get SDK v4 (4.2.1), while an app that depends on SDK v3 keeps using it. See the [SDK changelog](https://github.com/maptiler/maptiler-sdk-js/blob/main/CHANGELOG.md#400) for what changed in v4.
+- With SDK v4, the re-exported `MapStyle` points to the new v4 map styles: `MapStyle.STREETS`, `OUTDOOR`, `WINTER`, `SATELLITE`, `HYBRID`, `TOPO`, `DATAVIZ`, `BACKDROP`, `OCEAN`, `AQUARELLE` and `LANDSCAPE` now look different, and `MapStyle.STREETS.LIGHT`, `MapStyle.STREETS.NIGHT` and `MapStyle.TOPO.SHINY` no longer exist. The default style, used when no `style` is given, is unchanged. To keep the previous styles, either use their `_V2` names with SDK v4 (for example `MapStyle.STREETS_V2.LIGHT`), or add `@maptiler/sdk@3` to your own dependencies.
 - Fix the MapTiler logo not being shown when the style's TileJSON asks for it (`@maptiler/sdk` v3.10.1 and later)
 - Fix `Cannot read properties of undefined (reading 'setCenter')` when the layer is added while the map view reaches beyond the north or south edge of the world, for example at a low zoom on a tall screen. The basemap stayed blank. Fixes [#35](https://github.com/maptiler/leaflet-maptilersdk/issues/35)
 - Fix `Cannot read properties of null (reading 'containerPointToLayerPoint')` and `(reading 'getZoom')` when the layer is removed right after the map moved, zoomed or was resized. Fixes [#39](https://github.com/maptiler/leaflet-maptilersdk/issues/39) and [#44](https://github.com/maptiler/leaflet-maptilersdk/issues/44)
