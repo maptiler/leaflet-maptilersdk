@@ -429,6 +429,11 @@ export const MaptilerLayer = L.Layer.extend({
   },
 
   _update: function () {
+    // Leaflet's throttle can still run a queued update after the layer was removed
+    if (!this._map || !this._maptilerMap) {
+      return;
+    }
+
     // update the offset so we can correct for it later when we zoom
     this._offset = this._map.containerPointToLayerPoint([0, 0]);
 
@@ -513,6 +518,11 @@ export const MaptilerLayer = L.Layer.extend({
 
   _transitionEnd: function () {
     L.Util.requestAnimFrame(() => {
+      // the layer may have been removed before this frame
+      if (!this._map || !this._maptilerMap) {
+        return;
+      }
+
       const zoom = this._map.getZoom();
       const center = this._map.getCenter();
       const offset = this._map.latLngToContainerPoint(this._map.getBounds().getNorthWest());
