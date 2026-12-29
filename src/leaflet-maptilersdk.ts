@@ -280,11 +280,6 @@ export const MaptilerLayer = L.Layer.extend({
       ];
     })();
 
-    // Leaflet expects LatLng
-    this._map.setMaxBounds(
-      L.latLngBounds(L.latLng(maxBounds[0][1], maxBounds[0][0]), L.latLng(maxBounds[1][1], maxBounds[1][0])),
-    );
-
     const options = {
       maxBounds,
       ...this.options,
@@ -372,6 +367,13 @@ export const MaptilerLayer = L.Layer.extend({
     if (this.options.className) {
       L.DomUtil.addClass(canvas, this.options.className);
     }
+
+    // Leaflet expects LatLng.
+    // This must come after the MapTiler SDK map is created: when the view reaches beyond the bounds,
+    // Leaflet pans right away, and the "move" event calls `_update`.
+    this._map.setMaxBounds(
+      L.latLngBounds(L.latLng(maxBounds[0][1], maxBounds[0][0]), L.latLng(maxBounds[1][1], maxBounds[1][0])),
+    );
 
     // Helper: heatmap
     this.addHeatmap = (
