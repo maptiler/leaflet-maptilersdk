@@ -539,11 +539,3 @@ export class MaptilerLayer extends L.Layer<MaptilerLayerInternalOptions> {
     this._transitionEnd();
   }
 }
-
-/**
- * Factory function to instantiate a MaptilerLayer.
- * Does exactly the same as calling `new MaptilerLayer(options)`
- */
-export function maptilerLayer(options: MaptilerLayerOptions) {
-  return new MaptilerLayer(options);
-}

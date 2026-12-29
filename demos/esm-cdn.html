@@ -38,7 +38,7 @@
   <script type="module">
     import * as L from "leaflet";
     // Built by `npm run build:esm-cdn`, `npm run dev` rebuilds it on change
-    import { maptilerLayer, MapStyle, Language } from "../build/leaflet-maptilersdk.min.mjs";
+    import { MaptilerLayer, MapStyle, Language } from "../build/leaflet-maptilersdk.min.mjs";
     import { getApiKey } from "./demo-utils.js";
 
     const map = new L.Map('map').setView([40.7468, -73.98775], 13);
@@ -50,7 +50,7 @@
 
     const apiKey = getApiKey();
 
-    maptilerLayer({
+    new MaptilerLayer({
       apiKey,
       maptilerLogo: true,
       style: MapStyle.OUTDOOR,

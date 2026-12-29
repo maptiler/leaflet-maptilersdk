@@ -67,11 +67,11 @@ The ES module bundle imports `leaflet` and `@maptiler/sdk`, so an import map poi
 
 <script type="module">
   import * as L from "leaflet";
-  import { maptilerLayer, MapStyle } from "https://cdn.maptiler.com/leaflet-maptilersdk/<VERSION>/leaflet-maptilersdk.min.mjs";
+  import { MaptilerLayer, MapStyle } from "https://cdn.maptiler.com/leaflet-maptilersdk/<VERSION>/leaflet-maptilersdk.min.mjs";
 
   const map = new L.Map("map").setView([46.948, 7.447], 13);
 
-  maptilerLayer({
+  new MaptilerLayer({
     // Get your free API key at https://cloud.maptiler.com
     apiKey: "YOUR_MAPTILER_API_KEY",
     style: MapStyle.STREETS,
@@ -115,7 +115,7 @@ import { LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 // Import some elements from the Leaflet-MapTiler Plugin
-import { Language, MaptilerLayer, maptilerLayer, MapStyle } from "@maptiler/leaflet-maptilersdk";
+import { Language, MaptilerLayer, MapStyle } from "@maptiler/leaflet-maptilersdk";
 
 // Import your custom style,
 // depending on your configuration, you may have to change how this is done
@@ -136,9 +136,6 @@ const mtLayer = new MaptilerLayer({
   // Get your free API key at https://cloud.maptiler.com
   apiKey: "YOUR_MAPTILER_API_KEY",
 }).addTo(map);
-
-// Alternatively, we can call the factory function (mind the lowercase `m`):
-// const mtLayer = maptilerLayer({ apiKey: "YOUR_MAPTILER_API_KEY" }).addTo(map);
 ```
 
 ### From ES module, the _async_ way
@@ -212,13 +209,10 @@ const mtLayer = new L.maptiler.MaptilerLayer({
 }).addTo(map);
 ```
 
-Leaflet 2 creates objects with `new` and no longer has lowercase factory functions such as `L.map()`. This plugin still exports its `maptilerLayer()` factory function, so code written for earlier versions keeps working.  
-The following are all yielding the same result:
+Like Leaflet 2, which creates objects with `new` and no longer has lowercase factory functions such as `L.map()`, this plugin has no `maptilerLayer()` factory function anymore. The class is available under two global names:
 
-- `const mtLayer = new L.maptiler.MaptilerLayer( options )` (mind the uppercase `M`, it's a class)
-- `const mtLayer = L.maptiler.maptilerLayer( options )` (mind the lowercase `m`, it's a factory function)
-- `const mtLayer = new leafletmaptilersdk.MaptilerLayer( options )` (mind the upper case `M`, it's a class)
-- `const mtLayer = leafletmaptilersdk.maptilerLayer( options )` (mind the lowercase `m`, it's a factory function)
+- `const mtLayer = new L.maptiler.MaptilerLayer( options )`
+- `const mtLayer = new leafletmaptilersdk.MaptilerLayer( options )`
 
 <br>
 
@@ -237,14 +231,14 @@ Check out the full list of [MapTiler Leaflet examples](https://docs.maptiler.com
 This reference uses the names the plugin exports, as you import them in ES modules:
 
 ```js
-import { MaptilerLayer, maptilerLayer, MapStyle, Language } from "@maptiler/leaflet-maptilersdk";
+import { MaptilerLayer, MapStyle, Language } from "@maptiler/leaflet-maptilersdk";
 ```
 
 With the ES module bundle from the CDN, import the same names from its URL. With the UMD bundle and `<script>` tags, find them on the global `L.maptiler` object, such as `L.maptiler.MapStyle.STREETS`, or on the global `leafletmaptilersdk` object.
 
-### Constructor and Factory function
+### Constructor
 
-The option object passed to the factory function `maptilerLayer` or to the constructor `MaptilerLayer` is then passed to the constructor of the Maptiler SDK `Map` class. Read more about the possible options on our [SDK documentation](https://docs.maptiler.com/sdk-js/api/map/).
+The option object passed to the `MaptilerLayer` constructor is then passed to the constructor of the Maptiler SDK `Map` class. Read more about the possible options on our [SDK documentation](https://docs.maptiler.com/sdk-js/api/map/).
 
 Here are the major options:
 
@@ -314,7 +308,7 @@ Here are the major options:
 
 - `apiKey`: [string] your MapTiler Cloud API key. Default: empty string
 
-The `MaptilerLayer` constructor and/or `maptilerLayer` factory function returns a Leaflet Maptiler layer that we will call `mtLayer`.
+The `MaptilerLayer` constructor returns a Leaflet Maptiler layer that we will call `mtLayer`.
 
 ### Methods
 

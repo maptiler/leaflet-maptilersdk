@@ -6,12 +6,13 @@
 - Requires Leaflet 2, now a peer dependency (`^2.0.0-beta`). Apps on Leaflet 1.x stay on version 4 of the plugin.
 - No longer depends on `@types/leaflet`, as Leaflet 2 ships its own types.
 - With `<script>` tags, load Leaflet's `dist/leaflet-global.js` instead of `dist/leaflet.js`.
+- Removes the `maptilerLayer()` factory function, as Leaflet 2 removed its own factory functions such as `L.map()`. Use `new MaptilerLayer()` instead.
 
 ### ✨ New Features
 - Adds an ES module build on the MapTiler CDN, `leaflet-maptilersdk.min.mjs`, to import the plugin straight from a browser without a bundler. As with the UMD bundle, Leaflet and `@maptiler/sdk` are not bundled: an import map points them to Leaflet's ES module build and to the SDK's ES module bundle on the CDN (`maptiler-sdk.min.mjs`).
 
 ### Others
-- `MaptilerLayer` is now an ES class extending Leaflet's `Layer`. The `maptilerLayer()` factory function is still exported.
+- `MaptilerLayer` is now an ES class extending Leaflet's `Layer`.
 - `addHeatmap`, `addPolygon`, `addPoint`, `addPolyline` and `takeScreenshot` are now regular methods of `MaptilerLayer`.
 - Adds the `maptilerLogo` option to the `MaptilerLayerOptions` type.
 - Fixes a crash when the Leaflet map was created with `attributionControl: false`.

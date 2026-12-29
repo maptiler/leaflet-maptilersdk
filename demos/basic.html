@@ -46,7 +46,7 @@
     const apiKey = getApiKey();
 
     // Create a MapTiler Layer inside Leaflet
-    const mtLayer = L.maptiler.maptilerLayer({
+    const mtLayer = new L.maptiler.MaptilerLayer({
       apiKey,
       maptilerLogo: true,
       style: L.maptiler.MapStyle.OUTDOOR,

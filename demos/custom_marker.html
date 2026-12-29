@@ -54,7 +54,7 @@
 
     const apiKey = getApiKey();
 
-    const mtLayer = L.maptiler.maptilerLayer({
+    const mtLayer = new L.maptiler.MaptilerLayer({
       apiKey,
       style: L.maptiler.MapStyle.BRIGHT,
     }).addTo(map);
