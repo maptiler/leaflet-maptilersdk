@@ -1,5 +1,8 @@
 # MapTiler Client Changelog
 
+## Next
+- Fix the MapTiler logo not being shown when the style's TileJSON asks for it (`@maptiler/sdk` v3.10.1 and later)
+
 ## 4.1.1
 - Constrain maxbounds on Leaflet to those of MapLibre / Maptiler ensure layers are reconclied in terms of position properly. Fixes [30](https://github.com/maptiler/leaflet-maptilersdk/issues/30)
 

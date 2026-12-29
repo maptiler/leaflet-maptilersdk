@@ -313,7 +313,7 @@ export const MaptilerLayer = L.Layer.extend({
       let tileJsonContent = { logo: null };
 
       try {
-        const possibleSources = Object.keys(this._maptilerMap.style.sourceCaches)
+        const possibleSources = Object.keys(this._maptilerMap.getStyle()?.sources ?? {})
           .map((sourceName) => this._maptilerMap.getSource(sourceName))
           .filter((s) => s && "url" in s && typeof s.url === "string" && s?.url.includes("tiles.json"));
 
