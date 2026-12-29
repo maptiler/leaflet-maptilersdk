@@ -14,17 +14,6 @@
       margin: 0;
     }
   </style>
-
-  <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
-
-  <!-- MapTiler SDK -->
-  <script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
-  <link href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css" rel="stylesheet" />
-
-  <!-- Leaflet plugin for MapTiler SDK Layers -->
-  <script src="../build/leaflet-maptilersdk.umd.min.js"></script>
 </head>
 
 <body>
@@ -32,6 +21,10 @@
   <div id="map"></div>
 
   <script type="module">
+    import "leaflet/dist/leaflet.css";
+    import "@maptiler/sdk/dist/maptiler-sdk.css";
+    import * as L from "leaflet";
+    import { MaptilerLayer, Language } from "../src/leaflet-maptilersdk.ts";
     import { getApiKey } from "./demo-utils.js";
 
     // Center the map on Manhattan, zoom level 13
@@ -46,10 +39,10 @@
     const apiKey = getApiKey();
 
     // Create a MapTiler Layer inside Leaflet
-    const mtLayer = new leafletmaptilersdk.MaptilerLayer({
+    const mtLayer = new MaptilerLayer({
       apiKey,
       maptilerLogo: true,
-      language: leafletmaptilersdk.Language.VISITOR,
+      language: Language.VISITOR,
     }).addTo(map);
   </script>
 </body>

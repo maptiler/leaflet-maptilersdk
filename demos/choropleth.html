@@ -13,14 +13,6 @@
 
   <title>MapTiler SDK + Leaflet - Choropleth</title>
 
-  <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
-
-  <!-- MapTiler SDK -->
-  <script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
-  <link href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css" rel="stylesheet" />
-
   <style>
     html,
     body {
@@ -66,19 +58,22 @@
 <body>
   <div id='map'></div>
 
-  <script src="../build/leaflet-maptilersdk.umd.min.js"></script>
   <script type="text/javascript" src="us-states.js"></script>
 
   <script type="module">
+    import "leaflet/dist/leaflet.css";
+    import "@maptiler/sdk/dist/maptiler-sdk.css";
+    import * as L from "leaflet";
+    import { MaptilerLayer, MapStyle } from "../src/leaflet-maptilersdk.ts";
     import { getApiKey } from "./demo-utils.js";
 
     const map = new L.Map('map').setView([37.8, -96], 5);
 
     const apiKey = getApiKey();
 
-    const mtLayer = new L.maptiler.MaptilerLayer({
+    const mtLayer = new MaptilerLayer({
       apiKey,
-      style: L.maptiler.MapStyle.DATAVIZ.LIGHT,
+      style: MapStyle.DATAVIZ.LIGHT,
     }).addTo(map);
 
     // control that shows state info on hover
@@ -96,7 +91,6 @@
     };
 
     info.addTo(map);
-
 
     // get color depending on population density value
     function getColor(d) {
@@ -160,7 +154,6 @@
 
     map.attributionControl.addAttribution('Population data &copy; <a href="http://census.gov/">US Census Bureau</a>');
 
-
     const legend = new L.Control({ position: 'bottomright' });
 
     legend.onAdd = function (map) {
@@ -184,8 +177,6 @@
     legend.addTo(map);
 
   </script>
-
-
 
 </body>
 

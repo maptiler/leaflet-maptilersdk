@@ -22,7 +22,7 @@
 - Readme: fixes the UMD bundle file name (`leaflet-maptilersdk.umd.min.js`, `leaflet-maptilersdk.js` is not on the CDN).
 - Readme: updates the examples to Leaflet 2.
 - Readme: fixes the names in the API reference (`L.maptiler.Language`, `L.maptiler.MapStyle`, `getMaptilerSDKMap()`), and updates its lists of languages and map styles to MapTiler SDK v5.
-- Demos load MapTiler SDK v5 from the CDN, and use Leaflet 2.
+- Demos use Leaflet 2 and MapTiler SDK v5 as ES modules from the local packages, and import the plugin from its source, except the two demos of the CDN builds: the ES module build and the UMD bundle.
 - Demos read the MapTiler API key from `VITE_MAPTILER_API_KEY` in a git-ignored `.env.local` at the root of the repo.
 
 ## 4.2.0
