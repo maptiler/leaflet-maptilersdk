@@ -1,18 +1,8 @@
+<!DOCTYPE html>
 <html>
 <head>
 	<title>Overlay</title>
-
-  <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
-
-  <!-- MapTiler SDK -->
-  <script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
-  <link href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css" rel="stylesheet" />
-
-  <!-- Leaflet plugin for MapTiler SDK Layers -->
-  <script src="../build/leaflet-maptilersdk.umd.min.js"></script>
-  
+	<meta charset="utf-8">
   <style>
     html, body, #map {
       width: 100%;
@@ -26,27 +16,31 @@
 	<div id="map"></div>
 
 	<script type="module">
+    import "leaflet/dist/leaflet.css";
+    import "@maptiler/sdk/dist/maptiler-sdk.css";
+    import * as L from "leaflet";
+    import { MaptilerLayer, MapStyle } from "../src/leaflet-maptilersdk.ts";
     import { getApiKey } from "./demo-utils.js";
 
     const map = new L.Map('map');
 
     const apiKey = getApiKey();
 
-		const mtLayer = L.maptiler.maptilerLayer({
+		const mtLayer = new MaptilerLayer({
       apiKey,
-      style: L.maptiler.MapStyle.DATAVIZ.LIGHT,
+      style: MapStyle.DATAVIZ.LIGHT,
     }).addTo(map);
 
 		const	bounds = new L.LatLngBounds(
-			new L.LatLng(40.71222,-74.22655),
-			new L.LatLng(40.77394,-74.12544));
+			new L.LatLng(50.89935199434383, 4.639663696289062),
+			new L.LatLng(50.900867668253724, 4.642066955566406));
 
 		map.fitBounds(bounds);
 
-		const overlay = new L.ImageOverlay("https://www.lib.utexas.edu/maps/historical/newark_nj_1922.jpg", bounds, {
+		const overlay = new L.ImageOverlay("https://docs.maptiler.com/sdk-js/examples/raster-layer/img/aerial_wgs84.webp", bounds, {
 			opacity: 0.5,
 			interactive: true,
-			attribution: '&copy; A.B.B Corp.'
+			attribution: 'Aerial image from <a href="https://docs.maptiler.com/sdk-js/examples/raster-layer/">MapTiler docs</a>'
 		});
 
 		map.addLayer(overlay);

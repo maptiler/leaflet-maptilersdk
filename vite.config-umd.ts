@@ -7,6 +7,7 @@ export default defineConfig({
   mode: isProduction ? "production" : "development",
   build: {
     outDir: "build",
+    emptyOutDir: isProduction,
     minify: isProduction,
     sourcemap: true,
     lib: {

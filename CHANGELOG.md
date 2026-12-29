@@ -3,15 +3,26 @@
 ## Next
 ### ⚠️ Breaking Changes
 - Updates `@maptiler/sdk` to v5 (MapLibre GL JS v6). With the UMD bundle, load the MapTiler SDK v5 UMD bundle. Sites with a Content Security Policy need `worker-src 'self' blob: https://cdn.maptiler.com`, see the [MapTiler SDK changelog](https://github.com/maptiler/maptiler-sdk-js/blob/main/CHANGELOG.md).
+- Requires Leaflet 2, now a peer dependency (`^2.0.0-beta`). Apps on Leaflet 1.x stay on version 4 of the plugin.
+- No longer depends on `@types/leaflet`, as Leaflet 2 ships its own types.
+- With `<script>` tags, load Leaflet's `dist/leaflet-global.js` instead of `dist/leaflet.js`.
+- Removes the `maptilerLayer()` factory function, as Leaflet 2 removed its own factory functions such as `L.map()`. Use `new MaptilerLayer()` instead.
 
 ### ✨ New Features
 - Adds an ES module build on the MapTiler CDN, `leaflet-maptilersdk.min.mjs`, to import the plugin straight from a browser without a bundler. As with the UMD bundle, Leaflet and `@maptiler/sdk` are not bundled: an import map points them to Leaflet's ES module build and to the SDK's ES module bundle on the CDN (`maptiler-sdk.min.mjs`).
 
 ### Others
+- `MaptilerLayer` is now an ES class extending Leaflet's `Layer`.
+- `addHeatmap`, `addPolygon`, `addPoint`, `addPolyline` and `takeScreenshot` are now regular methods of `MaptilerLayer`.
+- Adds the `maptilerLogo` option to the `MaptilerLayerOptions` type.
+- Fixes a crash when the Leaflet map was created with `attributionControl: false`.
 - Imports Leaflet as a namespace (`import * as L`), as Leaflet's ES module build has no default export.
-- Readme: fixes the UMD bundle file name (`leaflet-maptilersdk.umd.min.js`, `leaflet-maptilersdk.js` is not on the CDN).
 - No longer uses `map.transform` and `style.sourceCaches`, removed in MapLibre v6: the layer size is checked against the map canvas, and the TileJSON for the logo is found from the style's sources.
-- Demos load MapTiler SDK v5 from the CDN.
+- Turns off MapTiler SDK's own attribution control with `forceNoAttributionControl`, as the SDK ignores `attributionControl: false`. The attribution is shown by Leaflet's attribution control.
+- Readme: fixes the UMD bundle file name (`leaflet-maptilersdk.umd.min.js`, `leaflet-maptilersdk.js` is not on the CDN).
+- Readme: updates the examples to Leaflet 2.
+- Readme: fixes the names in the API reference (`L.maptiler.Language`, `L.maptiler.MapStyle`, `getMaptilerSDKMap()`), and updates its lists of languages and map styles to MapTiler SDK v5.
+- Demos use Leaflet 2 and MapTiler SDK v5 as ES modules from the local packages, and import the plugin from its source, except the two demos of the CDN builds: the ES module build and the UMD bundle.
 - Demos read the MapTiler API key from `VITE_MAPTILER_API_KEY` in a git-ignored `.env.local` at the root of the repo.
 
 ## 4.2.0

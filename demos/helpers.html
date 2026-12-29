@@ -14,19 +14,6 @@
       margin: 0;
     }
   </style>
-
-
-
-  <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
-
-  <!-- MapTiler SDK -->
-  <script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
-  <link href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css" rel="stylesheet" />
-
-  <!-- Leaflet plugin for MapTiler SDK Layers -->
-  <script src="../build/leaflet-maptilersdk.umd.min.js"></script>
 </head>
 
 <body>
@@ -34,30 +21,33 @@
   <div id="map"></div>
 
   <script type="module">
+    import "leaflet/dist/leaflet.css";
+    import "@maptiler/sdk/dist/maptiler-sdk.css";
+    import * as L from "leaflet";
+    import { MaptilerLayer, MapStyle } from "../src/leaflet-maptilersdk.ts";
     import { getApiKey } from "./demo-utils.js";
 
-    const map = L.map('map').setView([46.3796, 6.1518], 13);
+    const map = new L.Map('map').setView([38.924, -77.019], 16);
 
     const apiKey = getApiKey();
 
-    const mtLayer = new L.maptiler.MaptilerLayer({
+    const mtLayer = new MaptilerLayer({
       apiKey,
-      style: L.maptiler.MapStyle.BACKDROP.DARK,
+      style: MapStyle.BACKDROP.DARK,
     }).addTo(map);
 
     // Custom event triggered by the MaptilerLayer when the internal MapTiler Map instance is fully loaded
     mtLayer.on("ready", () => {
       // Leverage the MapTiler SDK layer helpers to easily add polyline / point / polygon / heatmap layers
       mtLayer.addPolyline({
-        // An Maptiler Cloud dataset ID, or URL to GeoJSON/GPX/KML
-        data: "74003ba7-215a-4b7e-8e26-5bbe3aa70b05",
+        // A MapTiler Cloud dataset ID, or URL to GeoJSON/GPX/KML
+        data: "https://docs.maptiler.com/sdk-js/examples/helper-polyline-gpx/run.gpx",
         lineColor: "#ff3333", // optional
         outline: true,        // optional
         outlineWidth: 2,      // optional
       });
 
     })
-
 
   </script>
 </body>

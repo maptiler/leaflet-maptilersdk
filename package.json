@@ -1,6 +1,6 @@
 {
   "name": "@maptiler/leaflet-maptilersdk",
-  "version": "4.2.0",
+  "version": "0.0.0-PLACEHOLDER",
   "description": "Vector tiles basemap plugin for Leaflet - multi-lingual basemaps using MapTiler SDK",
   "module": "dist/leaflet-maptilersdk.js",
   "type": "module",
@@ -16,6 +16,9 @@
     "plugin",
     "leaflet",
     "layer"
+  ],
+  "files": [
+    "dist"
   ],
   "scripts": {
     "biome": "biome check --max-diagnostics=1000",
@@ -46,14 +49,16 @@
     "@types/node": "^22.10.5",
     "concurrently": "^9.1.2",
     "husky": "^9.1.7",
+    "leaflet": "^2.0.0-beta.6",
     "lint-staged": "^15.4.3",
-    "typescript": "^5.7.2",
+    "typescript": "~5.9.3",
     "vite": "^6.0.7",
     "vite-plugin-dts": "^4.4.0"
   },
+  "peerDependencies": {
+    "leaflet": "^2.0.0-beta"
+  },
   "dependencies": {
-    "@maptiler/sdk": "5",
-    "@types/leaflet": "^1.9.16",
-    "leaflet": "^1.9.4"
+    "@maptiler/sdk": "5"
   }
 }

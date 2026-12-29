@@ -37,39 +37,29 @@ Add a layer to your Leaflet app that displays [MapTiler SDK](https://docs.maptil
 ### From NPM
 
 ```shell
-npm install @maptiler/leaflet-maptilersdk
+npm install @maptiler/leaflet-maptilersdk leaflet@2
+```
+
+This plugin requires Leaflet 2, which is a peer dependency. If your app uses Leaflet 1.x, stay on version 4:
+
+```shell
+npm install @maptiler/leaflet-maptilersdk@4
 ```
 
 The plugin uses MapTiler SDK v5 (MapLibre GL JS v6), installed with it.
-
-### From CDN with the UMD bundle
-
-```html
-<!-- MapTiler SDK -->
-<script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
-<link
-  href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css"
-  rel="stylesheet"
-/>
-
-<!-- Leaflet plugin for MapTiler SDK Layers -->
-<script src="https://cdn.maptiler.com/leaflet-maptilersdk/v4.1.1/leaflet-maptilersdk.umd.min.js"></script>
-```
-
-The UMD bundle expects the MapTiler SDK v5 UMD bundle to be loaded first. See the [MapTiler SDK changelog](https://github.com/maptiler/maptiler-sdk-js/blob/main/CHANGELOG.md) for the MapLibre worker files and CSP directives (`worker-src 'self' blob: https://cdn.maptiler.com`) that SDK v5 needs.
 
 ### From CDN with the ES module bundle
 
 The ES module bundle imports `leaflet` and `@maptiler/sdk`, so an import map points them to Leaflet's ES module build and to the MapTiler SDK's own ES module bundle, which the page imports as well:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
 <link href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css" rel="stylesheet" />
 
 <script type="importmap">
   {
     "imports": {
-      "leaflet": "https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js",
+      "leaflet": "https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.js",
       "@maptiler/sdk": "https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.min.mjs"
     }
   }
@@ -77,11 +67,11 @@ The ES module bundle imports `leaflet` and `@maptiler/sdk`, so an import map poi
 
 <script type="module">
   import * as L from "leaflet";
-  import { maptilerLayer, MapStyle } from "https://cdn.maptiler.com/leaflet-maptilersdk/<VERSION>/leaflet-maptilersdk.min.mjs";
+  import { MaptilerLayer, MapStyle } from "https://cdn.maptiler.com/leaflet-maptilersdk/<VERSION>/leaflet-maptilersdk.min.mjs";
 
-  const map = L.map("map").setView([46.948, 7.447], 13);
+  const map = new L.Map("map").setView([46.948, 7.447], 13);
 
-  maptilerLayer({
+  new MaptilerLayer({
     // Get your free API key at https://cloud.maptiler.com
     apiKey: "YOUR_MAPTILER_API_KEY",
     style: MapStyle.STREETS,
@@ -89,26 +79,13 @@ The ES module bundle imports `leaflet` and `@maptiler/sdk`, so an import map poi
 </script>
 ```
 
-Unlike the UMD bundle, the ES module bundle does not add anything to the global `L`.
+With ES modules there is no global `L`: import Leaflet and the plugin's exports by name, as above.
 
-`<VERSION>` is a release version prefixed with `v`, such as `v4.1.1`.
-
-<br>
-
-## 🚀 Basic Usage
+`<VERSION>` is a release version prefixed with `v`, such as `v5.0.0`.
 
 ### From CDN with the UMD bundle
 
-The UMD _leaflet-maptilersdk_ bundle is not packaged with Leaflet nor with MapTiler SDK, so those will have to be imported as `<script>` separately in the `<head>` HTML element as follows:
-
 ```html
-<!-- Leaflet -->
-<link
-  rel="stylesheet"
-  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <!-- MapTiler SDK -->
 <script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
 <link
@@ -117,61 +94,28 @@ The UMD _leaflet-maptilersdk_ bundle is not packaged with Leaflet nor with MapTi
 />
 
 <!-- Leaflet plugin for MapTiler SDK Layers -->
-<script src="https://cdn.maptiler.com/leaflet-maptilersdk/v4.1.1/leaflet-maptilersdk.umd.min.js"></script>
+<script src="https://cdn.maptiler.com/leaflet-maptilersdk/v5.0.0/leaflet-maptilersdk.umd.min.js"></script>
 ```
 
-Then, in the HTML `<body>`, declare the container that will host the map:
+The UMD bundle expects the MapTiler SDK v5 UMD bundle to be loaded first. See the [MapTiler SDK changelog](https://github.com/maptiler/maptiler-sdk-js/blob/main/CHANGELOG.md) for the MapLibre worker files and CSP directives (`worker-src 'self' blob: https://cdn.maptiler.com`) that SDK v5 needs.
 
-```html
-<div id="map"></div>
-```
+<br>
 
-Finally, add a `<script>` to initialize the Leaflet Map that contains a MapTiler SDK Layer:
-
-```js
-// Center the map on Manhattan, zoom level 13
-const map = L.map("map").setView([40.7468, -73.98775], 13);
-
-// Add a marker with a popup
-L.marker([40.7468, -73.98775])
-  .bindPopup("Hello <b>Leaflet with MapTiler SDK</b>!<br>Whoa, it works!")
-  .addTo(map)
-  .openPopup();
-
-// Create a MapTiler Layer inside Leaflet
-const mtLayer = L.maptiler
-  .maptilerLayer({
-    // Get your free API key at https://cloud.maptiler.com
-    apiKey: "YOUR_MAPTILER_API_KEY",
-  })
-  .addTo(map);
-```
-
-The notation `L.maptiler.maptilerLayer()` is the typical Leaflet way to expose a factory function that creates a layer. Even though our plugin exposes other ways to do exactly the same thing, this notation may suit your programming style better.  
-The following are all yielding the same result:
-
-- `const mtLayer = L.maptiler.maptilerLayer( options )` (mind the lowercase `m`, it's a factory function)
-- `const mtLayer = new L.maptiler.MaptilerLayer( options )` (mind the uppercase `M`, it's a class)
-- `const mtLayer = leafletmaptilersdk.maptilerLayer( options )` (mind the lowercase `m`, it's a factory function)
-- `const mtLayer = new leafletmaptilersdk.MaptilerLayer( options )` (mind the upper case `M`, it's a class)
+## 🚀 Basic Usage
 
 ### From ES module using `import`
 
 We use the [Vite vanilla JS app](https://vitejs.dev/guide/) as a starting point for the following examples.
 
-The typical Leaflet plugin usually adds new elements directly in the global object `L`. ⚠️ Since the version 3.0.0 (and the addition of TypeScript support), this plugin no longer adds anything to the global `L` namespace in ES mode. Instead, the library opts for a cleaner and more modern design:
+Leaflet 2's ES modules have no global `L` object, so import what you need from Leaflet and from the plugin by name:
 
 ```js
 // import Leaflet and its style
-import L from "leaflet";
+import { LeafletMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 // Import some elements from the Leaflet-MapTiler Plugin
-import {
-  Language,
-  MaptilerLayer,
-  MapStyle,
-} from "@maptiler/leaflet-maptilersdk";
+import { Language, MaptilerLayer, MapStyle } from "@maptiler/leaflet-maptilersdk";
 
 // Import your custom style,
 // depending on your configuration, you may have to change how this is done
@@ -182,28 +126,19 @@ Then, in the Vite vanilla app, we would have to do exactly like in regular vanil
 
 ```js
 // Center the map on Manhattan, zoom level 13
-const map = L.map("map").setView([40.7468, -73.98775], 13);
+const map = new LeafletMap("map").setView([40.7468, -73.98775], 13);
 
-// Center the map on Manhattan, zoom level 13
-L.marker([40.7468, -73.98775])
-  .bindPopup("Hello <b>Leaflet with MapTiler SDK</b>")
-  .addTo(map)
-  .openPopup();
+// Add a marker with a popup
+new Marker([40.7468, -73.98775]).bindPopup("Hello <b>Leaflet with MapTiler SDK</b>").addTo(map).openPopup();
 
 // Create a MapTiler Layer inside Leaflet
 const mtLayer = new MaptilerLayer({
   // Get your free API key at https://cloud.maptiler.com
   apiKey: "YOUR_MAPTILER_API_KEY",
 }).addTo(map);
-
-// Alternatively, we can call the factory function (mind the lowercase `m`)
-const mtLayer = maptilerLayer({
-  // Get your free API key at https://cloud.maptiler.com
-  apiKey: "YOUR_MAPTILER_API_KEY",
-}).addTo(map);
 ```
 
-## From ES module, the _async_ way
+### From ES module, the _async_ way
 
 Some frontend frameworks are very opinionated regarding Server-Side-rendering and will attempt to perform it; that's the case of [Next.js](https://nextjs.org/). But Leaflet does not play well with it because there are some direct calls to the global `window` object, and this would crash on a server. The fix consists of importing Leaflet dynamically, and then `@maptiler/leaflet-maptilersdk` can also be imported.
 
@@ -220,7 +155,7 @@ useEffect(() => {
     const leafletmaptilersdk = await import("@maptiler/leaflet-maptilersdk");
 
     // Creating the Leaflet map
-    const map = L.map(containerRef.current).setView([51.505, -0.09], 10);
+    const map = new L.LeafletMap(containerRef.current).setView([51.505, -0.09], 10);
 
     // Creating the MapTiler Layer
     const mtLayer = new leafletmaptilersdk.MaptilerLayer({
@@ -229,6 +164,55 @@ useEffect(() => {
   })();
 }, []);
 ```
+
+### From CDN with the UMD bundle
+
+The UMD _leaflet-maptilersdk_ bundle is not packaged with Leaflet nor with MapTiler SDK, so those will have to be imported as `<script>` separately in the `<head>` HTML element as follows.
+
+Leaflet 2 is published as ES modules. To use it with a plain `<script>` tag, load its `leaflet-global.js` build, which defines the global `L` object:
+
+```html
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
+
+<!-- MapTiler SDK -->
+<script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
+<link
+  href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css"
+  rel="stylesheet"
+/>
+
+<!-- Leaflet plugin for MapTiler SDK Layers -->
+<script src="https://cdn.maptiler.com/leaflet-maptilersdk/v5.0.0/leaflet-maptilersdk.umd.min.js"></script>
+```
+
+Then, in the HTML `<body>`, declare the container that will host the map:
+
+```html
+<div id="map"></div>
+```
+
+Finally, add a `<script>` to initialize the Leaflet Map that contains a MapTiler SDK Layer:
+
+```js
+// Center the map on Manhattan, zoom level 13
+const map = new L.Map("map").setView([40.7468, -73.98775], 13);
+
+// Add a marker with a popup
+new L.Marker([40.7468, -73.98775]).bindPopup("Hello <b>Leaflet with MapTiler SDK</b>!<br>Whoa, it works!").addTo(map).openPopup();
+
+// Create a MapTiler Layer inside Leaflet
+const mtLayer = new L.maptiler.MaptilerLayer({
+  // Get your free API key at https://cloud.maptiler.com
+  apiKey: "YOUR_MAPTILER_API_KEY",
+}).addTo(map);
+```
+
+Like Leaflet 2, which creates objects with `new` and no longer has lowercase factory functions such as `L.map()`, this plugin has no `maptilerLayer()` factory function anymore. The class is available under two global names:
+
+- `const mtLayer = new L.maptiler.MaptilerLayer( options )`
+- `const mtLayer = new leafletmaptilersdk.MaptilerLayer( options )`
 
 <br>
 
@@ -244,139 +228,87 @@ Check out the full list of [MapTiler Leaflet examples](https://docs.maptiler.com
 
 ## 📘 API Reference
 
-### Constructor and Factory function
+This reference uses the names the plugin exports, as you import them in ES modules:
 
-The option object passed to the factory function `maptilerLayer` or to the constructor `MaptilerLayer` is then passed to the constructor of the Maptiler SDK `Map` class. Read more about the possible options on our [SDK documentation](https://docs.maptiler.com/sdk-js/api/map/).
+```js
+import { MaptilerLayer, MapStyle, Language } from "@maptiler/leaflet-maptilersdk";
+```
+
+With the ES module bundle from the CDN, import the same names from its URL. With the UMD bundle and `<script>` tags, find them on the global `L.maptiler` object, such as `L.maptiler.MapStyle.STREETS`, or on the global `leafletmaptilersdk` object.
+
+### Constructor
+
+The option object passed to the `MaptilerLayer` constructor is then passed to the constructor of the Maptiler SDK `Map` class. Read more about the possible options on our [SDK documentation](https://docs.maptiler.com/sdk-js/api/map/).
 
 Here are the major options:
 
 - `geolocate`: [boolean] if `true`, will locate the user and center the map accordingly. Note that Leaflet still requires the use of `.setView()`, but this will be ignored. Default: `false`.
-- `language`: [string] by default uses the language from the system settings and falls back to local names. Yet the language can be enforced with one from the list below. Depending on how you are importing, you could use `L.MaptilerLanguage.ENGLISH`, `MaptilerLanguage.ENGLISH` or `leafletmaptilersdk.MaptilerLanguage.ENGLISH`.
+- `language`: [string] the language of the map labels, such as `Language.ENGLISH`. By default, the labels are in the language the style defines. See the [MapTiler SDK languages](https://docs.maptiler.com/sdk-js/api/languages/) for more.
   <details>
     <summary>➡️ See the list of possible languages ⬅️</summary>
-    
-    - `L.MaptilerLanguage.AUTO` uses the language of the browser 
-    - `L.MaptilerLanguage.STYLE_LOCK` maintains the language as defined in the `style.json`
-    - `L.MaptilerLanguage.LATIN` default language that uses latin charset
-    - `L.MaptilerLanguage.NON_LATIN` default language that uses non-latin charset
-    - `L.MaptilerLanguage.LOCAL` Labels are in their local language, when available
-    - `L.MaptilerLanguage.ALBANIAN`
-    - `L.MaptilerLanguage.AMHARIC`
-    - `L.MaptilerLanguage.ARABIC`
-    - `L.MaptilerLanguage.ARMENIAN`
-    - `L.MaptilerLanguage.AZERBAIJANI`
-    - `L.MaptilerLanguage.BASQUE`
-    - `L.MaptilerLanguage.BELORUSSIAN`
-    - `L.MaptilerLanguage.BOSNIAN`
-    - `L.MaptilerLanguage.BRETON`
-    - `L.MaptilerLanguage.BULGARIAN`
-    - `L.MaptilerLanguage.CATALAN`
-    - `L.MaptilerLanguage.CHINESE`
-    - `L.MaptilerLanguage.CORSICAN`
-    - `L.MaptilerLanguage.CROATIAN`
-    - `L.MaptilerLanguage.CZECH`
-    - `L.MaptilerLanguage.DANISH`
-    - `L.MaptilerLanguage.DUTCH`
-    - `L.MaptilerLanguage.ENGLISH`
-    - `L.MaptilerLanguage.ESPERANTO`
-    - `L.MaptilerLanguage.ESTONIAN`
-    - `L.MaptilerLanguage.FINNISH`
-    - `L.MaptilerLanguage.FRENCH`
-    - `L.MaptilerLanguage.FRISIAN`
-    - `L.MaptilerLanguage.GEORGIAN`
-    - `L.MaptilerLanguage.GERMAN`
-    - `L.MaptilerLanguage.GREEK`
-    - `L.MaptilerLanguage.HEBREW`
-    - `L.MaptilerLanguage.HINDI`
-    - `L.MaptilerLanguage.HUNGARIAN`
-    - `L.MaptilerLanguage.ICELANDIC`
-    - `L.MaptilerLanguage.INDONESIAN`
-    - `L.MaptilerLanguage.IRISH`
-    - `L.MaptilerLanguage.ITALIAN`
-    - `L.MaptilerLanguage.JAPANESE`
-    - `L.MaptilerLanguage.JAPANESE_HIRAGANA`
-    - `L.MaptilerLanguage.JAPANESE_KANA`
-    - `L.MaptilerLanguage.JAPANESE_LATIN`
-    - `L.MaptilerLanguage.JAPANESE_2018`
-    - `L.MaptilerLanguage.KANNADA`
-    - `L.MaptilerLanguage.KAZAKH`
-    - `L.MaptilerLanguage.KOREAN`
-    - `L.MaptilerLanguage.KOREAN_LATIN`
-    - `L.MaptilerLanguage.KURDISH`
-    - `L.MaptilerLanguage.ROMAN_LATIN`
-    - `L.MaptilerLanguage.LATVIAN`
-    - `L.MaptilerLanguage.LITHUANIAN`
-    - `L.MaptilerLanguage.LUXEMBOURGISH`
-    - `L.MaptilerLanguage.MACEDONIAN`
-    - `L.MaptilerLanguage.MALAYALAM`
-    - `L.MaptilerLanguage.MALTESE`
-    - `L.MaptilerLanguage.NORWEGIAN`
-    - `L.MaptilerLanguage.OCCITAN`
-    - `L.MaptilerLanguage.POLISH`
-    - `L.MaptilerLanguage.PORTUGUESE`
-    - `L.MaptilerLanguage.ROMANIAN`
-    - `L.MaptilerLanguage.ROMANSH`
-    - `L.MaptilerLanguage.RUSSIAN`
-    - `L.MaptilerLanguage.SCOTTISH_GAELIC`
-    - `L.MaptilerLanguage.SERBIAN_CYRILLIC`
-    - `L.MaptilerLanguage.SERBIAN_LATIN`
-    - `L.MaptilerLanguage.SLOVAK`
-    - `L.MaptilerLanguage.SLOVENE`
-    - `L.MaptilerLanguage.SPANISH`
-    - `L.MaptilerLanguage.SWEDISH`
-    - `L.MaptilerLanguage.TAMIL`
-    - `L.MaptilerLanguage.TELUGU`
-    - `L.MaptilerLanguage.THAI`
-    - `L.MaptilerLanguage.TURKISH`
-    - `L.MaptilerLanguage.UKRAINIAN`
-    - `L.MaptilerLanguage.WELSH`
+
+  - `Language.STYLE` the language defined by the style (default)
+  - `Language.STYLE_LOCK` keeps the language of the style and prevents any further change. Only use it in the constructor.
+  - `Language.AUTO` the language of the browser
+  - `Language.VISITOR` the language of the browser, together with the default name (OSM's `name`, often the local name)
+  - `Language.VISITOR_ENGLISH` English, together with the default name
+  - `Language.LATIN` the default language in the Latin charset
+  - `Language.NON_LATIN` the default language in the non-Latin charset
+  - `Language.LOCAL` the local language of each country
+
+  And each of these languages as `Language.<NAME>`: `ALBANIAN`, `AMHARIC`, `ARABIC`, `ARMENIAN`, `AZERBAIJANI`, `BASQUE`, `BELARUSIAN`, `BENGALI`, `BOSNIAN`, `BRETON`, `BULGARIAN`, `CATALAN`, `CHINESE`, `CLASSICAL_LATIN`, `CORSICAN`, `CROATIAN`, `CZECH`, `DANISH`, `DUTCH`, `ENGLISH`, `ESPERANTO`, `ESTONIAN`, `FINNISH`, `FRENCH`, `FRISIAN`, `GEORGIAN`, `GERMAN`, `GREEK`, `HEBREW`, `HINDI`, `HUNGARIAN`, `ICELANDIC`, `INDONESIAN`, `IRISH`, `ITALIAN`, `JAPANESE`, `JAPANESE_2018`, `JAPANESE_HIRAGANA`, `JAPANESE_KANA`, `JAPANESE_LATIN`, `KANNADA`, `KAZAKH`, `KOREAN`, `KOREAN_LATIN`, `KURDISH`, `LATVIAN`, `LITHUANIAN`, `LUXEMBOURGISH`, `MACEDONIAN`, `MALAYALAM`, `MALTESE`, `NORWEGIAN`, `OCCITAN`, `PERSIAN`, `POLISH`, `PORTUGUESE`, `PUNJABI`, `ROMANIAN`, `ROMANSH`, `RUSSIAN`, `SCOTTISH_GAELIC`, `SERBIAN_CYRILLIC`, `SERBIAN_LATIN`, `SIMPLIFIED_CHINESE`, `SLOVAK`, `SLOVENE`, `SPANISH`, `SWEDISH`, `TAMIL`, `TELUGU`, `THAI`, `TRADITIONAL_CHINESE`, `TURKISH`, `UKRAINIAN`, `VIETNAMESE`, `WELSH`, `WESTERN_PUNJABI`.
+
   </details>
 
-- `style`: [string | style definition] MapTiler has created many professional-looking styles that suit the majority of use cases. Directly from the constructor, you can specify the short style ID. Alternatively, a style URL or a complete style definition object can also be used. Default: `L.MaptilerStyle.STREETS`. Depending on how you are importing, you could use `L.MaptilerStyle.STREETS`, `MaptilerStyle.STREETS` or `leafletmaptilersdk.MaptilerStyle.STREETS`.
+- `style`: [string | style definition] MapTiler has created many professional-looking styles that suit the majority of use cases. Directly from the constructor, you can specify the short style ID. Alternatively, a style URL or a complete style definition object can also be used. Default: `MapStyle.STREETS`. See the [MapTiler SDK map styles](https://docs.maptiler.com/sdk-js/api/map-styles/) for more.
   <details>
     <summary>➡️ See the list of the MapTiler style IDs ⬅️</summary>
-    
-    - `L.MaptilerStyle.STREETS`, reference style for navigation and city exploration
-      - `L.MaptilerStyle.STREETS.DARK` (variant)
-      - `L.MaptilerStyle.STREETS.LIGHT` (variant)
-      - `L.MaptilerStyle.STREETS.PASTEL` (variant)
-    - `L.MaptilerStyle.SATELLITE` reference style satellite and airborne imagery (no variants)
-    - `L.MaptilerStyle.HYBRID` reference style satellite and airborne imagery with labels (no variants)
-    - `L.MaptilerStyle.OUTDOOR` reference style for adventure
-      - `L.MaptilerStyle.OUTDOOR.DARK` (variant)
-    - `L.MaptilerStyle.WINTER` reference style for winter adventure
-      - `L.MaptilerStyle.WINTER.DARK` (variant)
-    - `L.MaptilerStyle.DATAVIZ`, the perfect style for data visualization, with very little noise
-      - `L.MaptilerStyle.DATAVIZ.DARK` (variant)
-      - `L.MaptilerStyle.DATAVIZ.LIGHT` (variant)
-    - `L.MaptilerStyle.BASIC` reference style for minimalist design and general purpose
-      - `L.MaptilerStyle.BASIC.DARK` (variant)
-      - `L.MaptilerStyle.BASIC.LIGHT` (variant)
-    - `L.MaptilerStyle.BRIGHT` reference style for high contrast navigation
-      - `L.MaptilerStyle.BRIGHT.DARK` (variant)
-      - `L.MaptilerStyle.BRIGHT.LIGHT` (variant)
-      - `L.MaptilerStyle.BRIGHT.PASTEL` (variant)
-    - `L.MaptilerStyle.TOPO` reference style for topographic study
-      - `L.MaptilerStyle.TOPO.SHINY` (variant)
-      - `L.MaptilerStyle.TOPO.PASTEL` (variant)
-      - `L.MaptilerStyle.TOPO.TOPOGRAPHIQUE` (variant)
-    - `L.MaptilerStyle.VOYAGER` reference style for stylish yet minimalist maps
-      - `L.MaptilerStyle.VOYAGER.DARK` (variant)
-      - `L.MaptilerStyle.VOYAGER.LIGHT` (variant)
-      - `L.MaptilerStyle.VOYAGER.VINTAGE` (variant)
-    - `L.MaptilerStyle.TONER` reference style for very high contrast stylish maps 
-      - `L.MaptilerStyle.TONER.BACKGROUND` (variant)
-      - `L.MaptilerStyle.TONER.LITE` (variant)
-      - `L.MaptilerStyle.TONER.LINES` (variant)
-    - `L.MaptilerStyle.OPENSTREETMAP` reference style for the classic OSM look
-    - `L.MaptilerStyle.OCEAN` reference style with seabed isoline, hilshading and trenches info
+
+  - `MapStyle.STREETS`, reference style for navigation and city exploration
+    - `MapStyle.STREETS.DARK` (variant)
+    - `MapStyle.STREETS.PASTEL` (variant)
+  - `MapStyle.SATELLITE` reference style satellite and airborne imagery
+    - `MapStyle.SATELLITE.DARK` (variant)
+  - `MapStyle.HYBRID` reference style satellite and airborne imagery with labels
+    - `MapStyle.HYBRID.DARK` (variant)
+  - `MapStyle.OUTDOOR` reference style for adventure
+    - `MapStyle.OUTDOOR.DARK` (variant)
+  - `MapStyle.WINTER` reference style for winter adventure
+    - `MapStyle.WINTER.DARK` (variant)
+  - `MapStyle.DATAVIZ`, the perfect style for data visualization, with very little noise
+    - `MapStyle.DATAVIZ.DARK` (variant)
+    - `MapStyle.DATAVIZ.LIGHT` (variant)
+  - `MapStyle.BACKDROP`, great style for data visualization when hillshading matters
+    - `MapStyle.BACKDROP.DARK` (variant)
+    - `MapStyle.BACKDROP.LIGHT` (variant)
+  - `MapStyle.BASE` reference style for minimalist design and general purpose
+    - `MapStyle.BASE.DARK` (variant)
+    - `MapStyle.BASE.LIGHT` (variant)
+  - `MapStyle.BRIGHT` reference style for high contrast navigation
+    - `MapStyle.BRIGHT.DARK` (variant)
+    - `MapStyle.BRIGHT.LIGHT` (variant)
+    - `MapStyle.BRIGHT.PASTEL` (variant)
+  - `MapStyle.TOPO` reference style for topographic study
+    - `MapStyle.TOPO.DARK` (variant)
+    - `MapStyle.TOPO.PASTEL` (variant)
+    - `MapStyle.TOPO.TOPOGRAPHIQUE` (variant)
+  - `MapStyle.OCEAN` reference style with bathymetric highlights
+    - `MapStyle.OCEAN.DARK` (variant)
+  - `MapStyle.LANDSCAPE` reference style terrain map for data overlays and visualisations
+    - `MapStyle.LANDSCAPE.DARK` (variant)
+    - `MapStyle.LANDSCAPE.VIVID` (variant)
+  - `MapStyle.AQUARELLE` reference style watercolor map for creative use
+    - `MapStyle.AQUARELLE.DARK` (variant)
+    - `MapStyle.AQUARELLE.VIVID` (variant)
+  - `MapStyle.OPENSTREETMAP` reference style for the classic OSM look
+    - `MapStyle.OPENSTREETMAP.DARK` (variant)
 
   You can also easily [create your custom map style](https://maptiler.com/cloud/customize/)
   </details>
 
 - `apiKey`: [string] your MapTiler Cloud API key. Default: empty string
 
-The `MaptilerLayer` constructor and/or `maptilerLayer` factory function returns a Leaflet Maptiler layer that we will call `mtLayer`.
+The `MaptilerLayer` constructor returns a Leaflet Maptiler layer that we will call `mtLayer`.
 
 ### Methods
 
@@ -385,17 +317,17 @@ The `MaptilerLayer` constructor and/or `maptilerLayer` factory function returns 
 The same behavior as `.addTo` on any Leaflet layer: this adds the layer to a given
 map or group.
 
-#### `.getMaptilerMap(): maptilerLayer.Map`
+#### `.getMaptilerSDKMap(): Map`
 
-Returns `mapltilersdk.Map` object.
+Returns the MapTiler SDK `Map` instance inside the layer.
 
 #### `.setStyle(s)`
 
-Update the style with a style ID, style URL, or style definition. The easiest is to use a built-in style ID such as listed above with the form `L.MaptilerStyle.STREETS`.
+Update the style with a style ID, style URL, or style definition. The easiest is to use a built-in style ID such as listed above with the form `MapStyle.STREETS`.
 
 #### `.setLanguage(l)`
 
-Update the map language. For this, the best is to use a built-in language shorthand with the form `L.MaptilerLanguage.JAPANESE`, such as listed above.
+Update the map language. For this, the best is to use a built-in language shorthand with the form `Language.JAPANESE`, such as listed above.
 
 #### Methods to add vector layers
 
@@ -403,13 +335,16 @@ We have added an even easier way to use the MapTiler SDK [vector layer helpers](
 Let's see an example:
 
 ```js
+import { LeafletMap } from "leaflet";
+import { MaptilerLayer, MapStyle } from "@maptiler/leaflet-maptilersdk";
+
 // Init the map
-const map = L.map("map").setView([46.3796, 6.1518], 13);
+const map = new LeafletMap("map").setView([38.924, -77.019], 16);
 
 // Creating and mounting the MapTiler SDK Layer
-const mtLayer = new L.MaptilerLayer({
+const mtLayer = new MaptilerLayer({
   apiKey: "YOUR_MAPTILER_API_KEY",
-  style: L.MaptilerStyle.BACKDROP.DARK,
+  style: MapStyle.BACKDROP.DARK,
 }).addTo(map);
 
 // The custom event "ready" is triggered by the MaptilerLayer when the internal
@@ -417,8 +352,8 @@ const mtLayer = new L.MaptilerLayer({
 mtLayer.on("ready", () => {
   // Leverage the MapTiler SDK layer helpers to add polyline / point / polygon / heatmap layers easily
   mtLayer.addPolyline({
-    // A Maptiler Cloud dataset ID, or URL to GeoJSON/GPX/KML
-    data: "74003ba7-215a-4b7e-8e26-5bbe3aa70b05",
+    // A MapTiler Cloud dataset ID, or URL to GeoJSON/GPX/KML
+    data: "https://docs.maptiler.com/sdk-js/examples/helper-polyline-gpx/run.gpx",
     lineColor: "#008888", // optional
     outline: true, // optional
     outlineWidth: 2, // optional
@@ -426,7 +361,7 @@ mtLayer.on("ready", () => {
 });
 ```
 
-Here is the result, a bike ride in France and Switzerland, displayed on the dark Backdrop MapTiler style:
+Here is the result, a run in Washington, DC, displayed on the dark Backdrop MapTiler style:
 ![PolyLine on top of MapTiler Dark map](images/sdk_helpers.jpg)
 
 ### Events

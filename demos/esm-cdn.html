@@ -15,7 +15,7 @@
     }
   </style>
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
   <link href="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.css" rel="stylesheet" />
 
   <!--
@@ -25,7 +25,7 @@
   <script type="importmap">
     {
       "imports": {
-        "leaflet": "https://unpkg.com/leaflet@1.9.4/dist/leaflet-src.esm.js",
+        "leaflet": "https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.js",
         "@maptiler/sdk": "https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.min.mjs"
       }
     }
@@ -38,19 +38,19 @@
   <script type="module">
     import * as L from "leaflet";
     // Built by `npm run build:esm-cdn`, `npm run dev` rebuilds it on change
-    import { maptilerLayer, MapStyle, Language } from "../build/leaflet-maptilersdk.min.mjs";
+    import { MaptilerLayer, MapStyle, Language } from "../build/leaflet-maptilersdk.min.mjs";
     import { getApiKey } from "./demo-utils.js";
 
-    const map = L.map('map').setView([40.7468, -73.98775], 13);
+    const map = new L.Map('map').setView([40.7468, -73.98775], 13);
 
-    L.marker([40.7468, -73.98775])
+    new L.Marker([40.7468, -73.98775])
       .bindPopup("Hello <b>Leaflet with MapTiler SDK</b>!<br>Loaded from the ES module bundle.")
       .addTo(map)
       .openPopup();
 
     const apiKey = getApiKey();
 
-    maptilerLayer({
+    new MaptilerLayer({
       apiKey,
       maptilerLogo: true,
       style: MapStyle.OUTDOOR,
