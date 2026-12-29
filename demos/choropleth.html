@@ -14,8 +14,8 @@
   <title>MapTiler SDK + Leaflet - Choropleth</title>
 
   <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
 
   <!-- MapTiler SDK -->
   <script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
@@ -72,7 +72,7 @@
   <script type="module">
     import { getApiKey } from "./demo-utils.js";
 
-    const map = L.map('map').setView([37.8, -96], 5);
+    const map = new L.Map('map').setView([37.8, -96], 5);
 
     const apiKey = getApiKey();
 
@@ -82,7 +82,7 @@
     }).addTo(map);
 
     // control that shows state info on hover
-    const info = L.control();
+    const info = new L.Control();
 
     info.onAdd = function (map) {
       this._div = L.DomUtil.create('div', 'info');
@@ -136,7 +136,7 @@
     }
 
     /* global statesData */
-    const geojson = L.geoJson(statesData, {
+    const geojson = new L.GeoJSON(statesData, {
       style,
       onEachFeature
     }).addTo(map);
@@ -152,8 +152,8 @@
 
     function onEachFeature(feature, layer) {
       layer.on({
-        mouseover: highlightFeature,
-        mouseout: resetHighlight,
+        pointerover: highlightFeature,
+        pointerout: resetHighlight,
         click: zoomToFeature
       });
     }
@@ -161,7 +161,7 @@
     map.attributionControl.addAttribution('Population data &copy; <a href="http://census.gov/">US Census Bureau</a>');
 
 
-    const legend = L.control({ position: 'bottomright' });
+    const legend = new L.Control({ position: 'bottomright' });
 
     legend.onAdd = function (map) {
 

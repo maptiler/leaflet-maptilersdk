@@ -1,10 +1,12 @@
+<!DOCTYPE html>
 <html>
 <head>
 	<title>Overlay</title>
+	<meta charset="utf-8">
 
   <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
 
   <!-- MapTiler SDK -->
   <script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
@@ -38,15 +40,15 @@
     }).addTo(map);
 
 		const	bounds = new L.LatLngBounds(
-			new L.LatLng(40.71222,-74.22655),
-			new L.LatLng(40.77394,-74.12544));
+			new L.LatLng(50.89935199434383, 4.639663696289062),
+			new L.LatLng(50.900867668253724, 4.642066955566406));
 
 		map.fitBounds(bounds);
 
-		const overlay = new L.ImageOverlay("https://www.lib.utexas.edu/maps/historical/newark_nj_1922.jpg", bounds, {
+		const overlay = new L.ImageOverlay("https://docs.maptiler.com/sdk-js/examples/raster-layer/img/aerial_wgs84.webp", bounds, {
 			opacity: 0.5,
 			interactive: true,
-			attribution: '&copy; A.B.B Corp.'
+			attribution: 'Aerial image from <a href="https://docs.maptiler.com/sdk-js/examples/raster-layer/">MapTiler docs</a>'
 		});
 
 		map.addLayer(overlay);

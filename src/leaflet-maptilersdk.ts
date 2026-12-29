@@ -1,4 +1,3 @@
-// Namespace import, as Leaflet's ES module build (used by the ES module CDN bundle through an import map) has no default export
 import * as L from "leaflet";
 import {
   type HeatmapLayerOptions,
@@ -10,6 +9,7 @@ import {
   type ReferenceMapStyle,
   type StyleSpecification,
   type GeolocationType,
+  type MapOptions,
   Map as MapSDK,
   helpers,
 } from "@maptiler/sdk";
@@ -17,98 +17,9 @@ import { name, version } from "../package.json";
 export { Language, MapStyle } from "@maptiler/sdk";
 
 /**
- * A Maptiler Layer for Leaflet consists in adding a MapTiler SDK Map
- * inside of Leaflet as a custom layer.
- */
-interface MaptilerLayerInterface extends L.Layer {
-  /**
-   * Get the Maptiler Map instance out of the layer.
-   * This can be convenient to add further events and logic.
-   */
-  getMaptilerSDKMap: () => MapSDK;
-
-  /**
-   * Get the HTML Canvas element where the MapTiler Map is
-   * instantiated.
-   */
-  getCanvas: () => HTMLCanvasElement;
-
-  /**
-   * Set the style of the internal MapTiler Map instance.
-   * The style can be one of the built-in list (as in `MaptilerStyle`)
-   * or a raw URL.
-   */
-  setStyle: (s: null | ReferenceMapStyle | MapStyleVariant | StyleSpecification | string) => void;
-
-  /**
-   * Set the language of the map from the built-in list of
-   * supported languages (see `Language`)
-   */
-  setLanguage: (l: LanguageInfo | string) => void;
-
-  /**
-   * Add a heatmap layer from a geoJSON datasource or a
-   * dataset hosted on MapTiler Cloud account.
-   * Read more about helpers at
-   * https://github.com/maptiler/maptiler-sdk-js#vector-layer-helpers
-   */
-  addHeatmap: (options: HeatmapLayerOptions) => {
-    heatmapLayerId: string;
-    heatmapSourceId: string;
-  };
-
-  /**
-   * Add a polygon layer from a geoJSON datasource or a
-   * dataset hosted on MapTiler Cloud account.
-   * Read more about helpers at
-   * https://github.com/maptiler/maptiler-sdk-js#vector-layer-helpers
-   */
-  addPolygon: (options: PolygonLayerOptions) => {
-    polygonLayerId: string;
-    polygonOutlineLayerId: string;
-    polygonSourceId: string;
-  };
-
-  /**
-   * Add a point layer from a geoJSON datasource or a
-   * dataset hosted on MapTiler Cloud account.
-   * Read more about helpers at
-   * https://github.com/maptiler/maptiler-sdk-js#vector-layer-helpers
-   */
-  addPoint: (options: PointLayerOptions) => {
-    pointLayerId: string;
-    clusterLayerId: string;
-    labelLayerId: string;
-    pointSourceId: string;
-  };
-
-  /**
-   * Add a polyline layer from a geoJSON datasource or a
-   * dataset hosted on MapTiler Cloud account.
-   * Read more about helpers at
-   * https://github.com/maptiler/maptiler-sdk-js#vector-layer-helpers
-   */
-  addPolyline: (options: PolylineLayerOptions) => Promise<{
-    polylineLayerId: string;
-    polylineOutlineLayerId: string;
-    polylineSourceId: string;
-  }>;
-
-  /**
-   * Take a screenshot of the displayed map.
-   * Read more about this feature at
-   * https://github.com/maptiler/maptiler-sdk-js#take-screenshots-programmatically
-   */
-  takeScreenshot: (options?: {
-    download?: boolean;
-    filename?: string;
-  }) => Promise<Blob>;
-}
-
-/**
  * Options to create a MaptilerLayer
  */
-export type MaptilerLayerOptions = {
+export type MaptilerLayerOptions = L.LayerOptions & {
   /**
    * Maptiler Cloud API key
    */
@@ -136,14 +47,41 @@ export type MaptilerLayerOptions = {
    * Default: `false`
    */
   geolocate?: (typeof GeolocationType)[keyof typeof GeolocationType] | boolean;
+
+  /**
+   * Show the MapTiler logo even if the style does not require it.
+   * Default: `false`
+   */
+  maptilerLogo?: boolean;
+};
+
+/**
+ * Options read by the layer itself, on top of the public ones
+ */
+type MaptilerLayerInternalOptions = MaptilerLayerOptions & {
+  updateInterval: number;
+  padding: number;
+  interactive: boolean;
+  className?: string;
+  // MapLibre order: [[west, south], [east, north]]
+  maxBounds?: [[number, number], [number, number]];
+};
+
+/**
+ * MapTiler SDK (MapLibre) internals that are not part of the public typings
+ */
+type MapSDKInternals = {
+  _resize?: () => void;
+  _update?: () => void;
+  update?: () => void;
 };
 
 /**
  * A Maptiler Layer for Leaflet consists in adding a MapTiler SDK Map
  * inside of Leaflet as a custom layer.
  */
-export const MaptilerLayer = L.Layer.extend({
-  options: {
+export class MaptilerLayer extends L.Layer<MaptilerLayerInternalOptions> {
+  static defaultOptions = {
     updateInterval: 32,
     // How much to extend the overlay view (relative to map size)
     // e.g. 0.1 would be 10% of map view in each direction
@@ -153,18 +91,24 @@ export const MaptilerLayer = L.Layer.extend({
     interactive: false,
     // set the tilepane as the default pane to draw gl tiles
     pane: "tilePane",
-  },
+  };
 
-  map: null,
+  private declare _container: HTMLDivElement;
+  private declare _offset: L.Point;
+  private _maptilerMap: MapSDK | null = null;
+  private _maptilerLink: HTMLAnchorElement | null = null;
+  private _zooming = false;
+  private _throttledUpdate: () => void;
 
-  initialize: function (options: unknown) {
-    L.setOptions(this, options);
+  constructor(options: MaptilerLayerOptions) {
+    super();
+    L.Util.setOptions(this, options);
 
     // setup throttling the update event when panning
     this._throttledUpdate = L.Util.throttle(this._update, this.options.updateInterval, this);
-  },
+  }
 
-  onAdd: function (map: L.Map) {
+  onAdd(map: L.Map) {
     if (!this._container) {
       this._initContainer();
     }
@@ -178,24 +122,18 @@ export const MaptilerLayer = L.Layer.extend({
 
     // work around https://github.com/mapbox/mapbox-gl-leaflet/issues/47
     if (map.options.zoomAnimation) {
-      L.DomEvent.on(
-        // @ts-ignore
-        map._proxy,
-        L.DomUtil.TRANSITION_END,
-        this._transitionEnd,
-        this,
-      );
+      L.DomEvent.on(map._proxy, "transitionend", this._transitionEnd, this);
     }
 
     // Adding MapTiler attribution
-    map.attributionControl.addAttribution(
-      '\u003ca href="https://www.maptiler.com/copyright/" target="_blank"\u003e\u0026copy; MapTiler\u003c/a\u003e \u003ca href="https://www.openstreetmap.org/copyright" target="_blank"\u003e\u0026copy; OpenStreetMap contributors\u003c/a\u003e',
+    map.attributionControl?.addAttribution(
+      '<a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>',
     );
-  },
+  }
 
-  onRemove: function (map: L.Map) {
+  onRemove(map: L.Map) {
     if (this._map._proxy && this._map.options.zoomAnimation) {
-      L.DomEvent.off(this._map._proxy, L.DomUtil.TRANSITION_END, this._transitionEnd, this);
+      L.DomEvent.off(this._map._proxy, "transitionend", this._transitionEnd, this);
     }
     const paneName = this.getPaneName();
     map.getPane(paneName)?.removeChild(this._container);
@@ -203,11 +141,11 @@ export const MaptilerLayer = L.Layer.extend({
     this._maptilerLink?.remove();
     this._maptilerLink = null;
 
-    this._maptilerMap.remove();
+    this._maptilerMap?.remove();
     this._maptilerMap = null;
-  },
+  }
 
-  getEvents: function () {
+  getEvents() {
     return {
       move: this._throttledUpdate, // sensibly throttle updating while panning
       zoomanim: this._animateZoom, // applys the zoom animation to the <canvas>
@@ -216,49 +154,129 @@ export const MaptilerLayer = L.Layer.extend({
       zoomend: this._zoomEnd,
       resize: this._resize,
     };
-  },
+  }
 
-  getMaptilerSDKMap: function (): MapSDK {
-    return this._maptilerMap;
-  },
+  /**
+   * Get the Maptiler Map instance out of the layer.
+   * This can be convenient to add further events and logic.
+   */
+  getMaptilerSDKMap(): MapSDK {
+    return this._maptilerMap as MapSDK;
+  }
 
-  getCanvas: function (): HTMLCanvasElement {
-    return this._maptilerMap.getCanvas();
-  },
+  /**
+   * Get the HTML Canvas element where the MapTiler Map is
+   * instantiated.
+   */
+  getCanvas(): HTMLCanvasElement {
+    return (this._maptilerMap as MapSDK).getCanvas();
+  }
 
-  getSize: function (): L.Point {
-    return (this._map as L.Map).getSize().multiplyBy(1 + this.options.padding * 2);
-  },
+  getSize(): L.Point {
+    return this._map.getSize().multiplyBy(1 + this.options.padding * 2);
+  }
 
-  getBounds: function (): L.LatLngBounds {
+  getBounds(): L.LatLngBounds {
     const halfSize = this.getSize().multiplyBy(0.5);
     const center = this._map.latLngToContainerPoint(this._map.getCenter());
-    return L.latLngBounds(
+    return new L.LatLngBounds(
       this._map.containerPointToLatLng(center.subtract(halfSize)),
       this._map.containerPointToLatLng(center.add(halfSize)),
     );
-  },
+  }
 
-  getContainer: function (): HTMLDivElement {
+  getContainer(): HTMLDivElement {
     return this._container;
-  },
+  }
 
   // returns the pane name set in options if it is a valid pane, defaults to tilePane
-  getPaneName: function (): string {
+  getPaneName(): string {
     return this._map.getPane(this.options.pane) ? this.options.pane : "tilePane";
-  },
+  }
 
-  setStyle: function (s: null | ReferenceMapStyle | MapStyleVariant | StyleSpecification | string) {
-    this._maptilerMap.setStyle(s);
-  },
+  /**
+   * Set the style of the internal MapTiler Map instance.
+   * The style can be one of the built-in list (as in `MaptilerStyle`)
+   * or a raw URL.
+   */
+  setStyle(s: null | ReferenceMapStyle | MapStyleVariant | StyleSpecification | string) {
+    (this._maptilerMap as MapSDK).setStyle(s);
+  }
 
-  setLanguage: function (l: LanguageInfo | string) {
-    this._maptilerMap.setLanguage(l);
-  },
+  /**
+   * Set the language of the map from the built-in list of
+   * supported languages (see `Language`)
+   */
+  setLanguage(l: LanguageInfo | string) {
+    (this._maptilerMap as MapSDK).setLanguage(l);
+  }
 
-  _roundPoint: (p: L.Point) => ({ x: Math.round(p.x), y: Math.round(p.y) }),
+  /**
+   * Add a heatmap layer from a geoJSON datasource or a
+   * dataset hosted on MapTiler Cloud account.
+   * Read more about helpers at
+   * https://github.com/maptiler/maptiler-sdk-js#vector-layer-helpers
+   */
+  addHeatmap(options: HeatmapLayerOptions): {
+    heatmapLayerId: string;
+    heatmapSourceId: string;
+  } {
+    return helpers.addHeatmap(this._maptilerMap as MapSDK, options);
+  }
 
-  _initContainer: function () {
+  /**
+   * Add a polygon layer from a geoJSON datasource or a
+   * dataset hosted on MapTiler Cloud account.
+   * Read more about helpers at
+   * https://github.com/maptiler/maptiler-sdk-js#vector-layer-helpers
+   */
+  addPolygon(options: PolygonLayerOptions): {
+    polygonLayerId: string;
+    polygonOutlineLayerId: string;
+    polygonSourceId: string;
+  } {
+    return helpers.addPolygon(this._maptilerMap as MapSDK, options);
+  }
+
+  /**
+   * Add a point layer from a geoJSON datasource or a
+   * dataset hosted on MapTiler Cloud account.
+   * Read more about helpers at
+   * https://github.com/maptiler/maptiler-sdk-js#vector-layer-helpers
+   */
+  addPoint(options: PointLayerOptions): {
+    pointLayerId: string;
+    clusterLayerId: string;
+    labelLayerId: string;
+    pointSourceId: string;
+  } {
+    return helpers.addPoint(this._maptilerMap as MapSDK, options);
+  }
+
+  /**
+   * Add a polyline layer from a geoJSON datasource or a
+   * dataset hosted on MapTiler Cloud account.
+   * Read more about helpers at
+   * https://github.com/maptiler/maptiler-sdk-js#vector-layer-helpers
+   */
+  addPolyline(options: PolylineLayerOptions): Promise<{
+    polylineLayerId: string;
+    polylineOutlineLayerId: string;
+    polylineSourceId: string;
+  }> {
+    return helpers.addPolyline(this._maptilerMap as MapSDK, options);
+  }
+
+  /**
+   * Take a screenshot of the displayed map.
+   * Read more about this feature at
+   * https://github.com/maptiler/maptiler-sdk-js#take-screenshots-programmatically
+   */
+  takeScreenshot(options?: { download?: boolean; filename?: string }): Promise<Blob> {
+    return helpers.takeScreenshot(this._maptilerMap as MapSDK, options);
+  }
+
+  private _initContainer() {
     this._container = L.DomUtil.create("div", "leaflet-gl-layer");
 
     const size = this.getSize();
@@ -266,11 +284,11 @@ export const MaptilerLayer = L.Layer.extend({
     this._container.style.width = `${size.x}px`;
     this._container.style.height = `${size.y}px`;
 
-    const topLeft = (this._map as L.Map).containerPointToLayerPoint([0, 0]).subtract(offset);
-    L.DomUtil.setPosition(this._container, this._roundPoint(topLeft));
-  },
+    const topLeft = this._map.containerPointToLayerPoint([0, 0]).subtract(offset);
+    L.DomUtil.setPosition(this._container, topLeft.round());
+  }
 
-  _initMaptilerSDK: function () {
+  private _initMaptilerSDK() {
     const center = this._map.getCenter();
     const maxBounds = (() => {
       if (this.options.maxBounds) {
@@ -284,14 +302,15 @@ export const MaptilerLayer = L.Layer.extend({
       ];
     })();
 
-    const options = {
-      maxBounds,
+    const options: MapOptions = {
+      maxBounds: maxBounds as [[number, number], [number, number]],
       ...this.options,
       projection: "mercator",
       container: this._container,
       center: [center.lng, center.lat],
       zoom: this._map.getZoom() - 1,
-      attributionControl: false,
+      // the SDK ignores `attributionControl: false`, Leaflet shows the attribution instead
+      forceNoAttributionControl: true,
     };
 
     // if the geolocate MapTiiler SDK option was given, then the center should be removed
@@ -303,34 +322,31 @@ export const MaptilerLayer = L.Layer.extend({
     const maptilerMap = new MapSDK(options);
     this._maptilerMap = maptilerMap;
 
-    this._maptilerMap.telemetry.registerModule(name, version);
+    maptilerMap.telemetry.registerModule(name, version);
 
-    this._maptilerMap.once("load", () => {
+    maptilerMap.once("load", () => {
       this.fire("ready");
     });
 
-    this._maptilerMap.once("load", async () => {
-      let tileJsonContent = { logo: null };
+    maptilerMap.once("load", async () => {
+      let tileJsonContent: { logo?: string | null } = { logo: null };
 
       try {
         // `style.sourceCaches` is no longer available in MapLibre v6, the style specification is read instead
-        const possibleSources = Object.values(this._maptilerMap.getStyle().sources).filter(
-          (s: unknown) =>
-            s !== null &&
-            typeof s === "object" &&
-            "url" in s &&
-            typeof s.url === "string" &&
-            s.url.includes("tiles.json"),
-        ) as { url: string }[];
+        const tileJsonUrl = Object.values(maptilerMap.getStyle().sources)
+          .map((s) => ("url" in s && typeof s.url === "string" ? s.url : undefined))
+          .find((url) => url?.includes("tiles.json"));
 
-        const styleUrl = new URL(possibleSources[0].url);
+        if (tileJsonUrl) {
+          const styleUrl = new URL(tileJsonUrl);
 
-        if (!styleUrl.searchParams.has("key")) {
-          styleUrl.searchParams.append("key", options.apiKey);
+          if (!styleUrl.searchParams.has("key")) {
+            styleUrl.searchParams.append("key", options.apiKey as string);
+          }
+
+          const tileJsonRes = await fetch(styleUrl.href);
+          tileJsonContent = await tileJsonRes.json();
         }
-
-        const tileJsonRes = await fetch(styleUrl.href);
-        tileJsonContent = await tileJsonRes.json();
       } catch (e) {
         // No tiles.json found (should not happen on maintained styles)
       }
@@ -363,89 +379,39 @@ export const MaptilerLayer = L.Layer.extend({
 
     // if the geolocate MapTiiler SDK option was given, then we need to propagate the actual center to Leaflet map
     if (this.options.geolocate) {
-      this._maptilerMap.on("load", () => {
-        this._map.setView(this._maptilerMap.getCenter(), this._maptilerMap.getZoom() + 1);
+      maptilerMap.on("load", () => {
+        this._map.setView(maptilerMap.getCenter(), maptilerMap.getZoom() + 1);
       });
     }
 
     // allow GL base map to pan beyond min/max latitudes
     this._transformGL();
-    this._maptilerMap._actualCanvas = this._maptilerMap._canvas;
 
-    // treat child <canvas> element like L.ImageOverlay
-    const canvas = this._maptilerMap._actualCanvas;
-    L.DomUtil.addClass(canvas, "leaflet-image-layer");
-    L.DomUtil.addClass(canvas, "leaflet-zoom-animated");
+    // treat child <canvas> element like ImageOverlay
+    const canvas = maptilerMap.getCanvas();
+    canvas.classList.add("leaflet-image-layer", "leaflet-zoom-animated");
     if (this.options.interactive) {
-      L.DomUtil.addClass(canvas, "leaflet-interactive");
+      canvas.classList.add("leaflet-interactive");
     }
     if (this.options.className) {
-      L.DomUtil.addClass(canvas, this.options.className);
+      canvas.classList.add(this.options.className);
     }
 
     // Leaflet expects LatLng.
     // This must come after the MapTiler SDK map is created: when the view reaches beyond the bounds,
     // Leaflet pans right away, and the "move" event calls `_update`.
     this._map.setMaxBounds(
-      L.latLngBounds(L.latLng(maxBounds[0][1], maxBounds[0][0]), L.latLng(maxBounds[1][1], maxBounds[1][0])),
+      new L.LatLngBounds(
+        new L.LatLng(maxBounds[0][1], maxBounds[0][0]),
+        new L.LatLng(maxBounds[1][1], maxBounds[1][0]),
+      ),
     );
+  }
 
-    // Helper: heatmap
-    this.addHeatmap = (
-      options: HeatmapLayerOptions,
-    ): {
-      heatmapLayerId: string;
-      heatmapSourceId: string;
-    } => {
-      return helpers.addHeatmap(this._maptilerMap, options);
-    };
-
-    // Helper: polygon
-    this.addPolygon = (
-      options: PolygonLayerOptions,
-    ): {
-      polygonLayerId: string;
-      polygonOutlineLayerId: string;
-      polygonSourceId: string;
-    } => {
-      return helpers.addPolygon(this._maptilerMap, options);
-    };
-
-    // Helper: point
-    this.addPoint = (
-      options: PointLayerOptions,
-    ): {
-      pointLayerId: string;
-      clusterLayerId: string;
-      labelLayerId: string;
-      pointSourceId: string;
-    } => {
-      return helpers.addPoint(this._maptilerMap, options);
-    };
-
-    // Helper: polyline
-    this.addPolyline = (
-      options: PolylineLayerOptions,
-    ): Promise<{
-      polylineLayerId: string;
-      polylineOutlineLayerId: string;
-      polylineSourceId: string;
-    }> => {
-      return helpers.addPolyline(this._maptilerMap, options);
-    };
-
-    // Helper: sceenshot
-    this.takeScreenshot = (options?: {
-      download?: boolean;
-      filename?: string;
-    }): Promise<Blob> => {
-      return helpers.takeScreenshot(this._maptilerMap, options);
-    };
-  },
-
-  _update: function () {
+  private _update() {
+    const maptilerMap = this._maptilerMap;
     // Leaflet's throttle can still run a queued update after the layer was removed
-    if (!this._map || !this._maptilerMap) {
+    if (!this._map || !maptilerMap) {
       return;
     }
 
@@ -460,51 +426,53 @@ export const MaptilerLayer = L.Layer.extend({
     const offset = this._map.getSize().multiplyBy(this.options.padding);
     const topLeft = this._map.containerPointToLayerPoint([0, 0]).subtract(offset);
 
-    L.DomUtil.setPosition(this._container, this._roundPoint(topLeft));
+    L.DomUtil.setPosition(this._container, topLeft.round());
 
     this._transformGL();
 
+    const internals = maptilerMap as unknown as MapSDKInternals;
     // `map.transform` is no longer public in MapLibre v6, the canvas has the size the map was last resized to
-    const canvas = this._maptilerMap.getCanvas();
+    const canvas = maptilerMap.getCanvas();
     if (canvas.clientWidth !== size.x || canvas.clientHeight !== size.y) {
       this._container.style.width = `${size.x}px`;
       this._container.style.height = `${size.y}px`;
-      if (this._maptilerMap._resize !== null && this._maptilerMap._resize !== undefined) {
-        this._maptilerMap._resize();
+      if (internals._resize !== null && internals._resize !== undefined) {
+        internals._resize();
       } else {
-        this._maptilerMap.resize();
+        maptilerMap.resize();
       }
     } else {
       // older versions of mapbox-gl surfaced update publicly
-      if (this._maptilerMap._update !== null && this._maptilerMap._update !== undefined) {
-        this._maptilerMap._update();
+      if (internals._update !== null && internals._update !== undefined) {
+        internals._update();
       } else {
-        this._maptilerMap.update();
+        internals.update?.();
       }
     }
-  },
+  }
 
-  _transformGL: function () {
-    this._maptilerMap.setCenter(this._map.getCenter());
-    this._maptilerMap.setZoom(this._map.getZoom() - 1);
-  },
+  private _transformGL() {
+    const maptilerMap = this._maptilerMap as MapSDK;
+    maptilerMap.setCenter(this._map.getCenter());
+    maptilerMap.setZoom(this._map.getZoom() - 1);
+  }
 
   // update the map constantly during a pinch zoom
-  _pinchZoom: function () {
-    this._maptilerMap.jumpTo({
+  private _pinchZoom() {
+    (this._maptilerMap as MapSDK).jumpTo({
       zoom: this._map.getZoom() - 1,
       center: this._map.getCenter(),
     });
-  },
+  }
 
-  // borrowed from L.ImageOverlay
-  // https://github.com/Leaflet/Leaflet/blob/master/src/layer/ImageOverlay.js#L139-L144
-  _animateZoom: function (e: L.ZoomAnimEvent) {
+  // borrowed from ImageOverlay
+  // https://github.com/Leaflet/Leaflet/blob/v1.9.4/src/layer/ImageOverlay.js#L139-L144
+  private _animateZoom(e: L.ZoomAnimEvent) {
     const scale = this._map.getZoomScale(e.zoom);
     const padding = this._map.getSize().multiplyBy(this.options.padding * scale);
     const viewHalf = this.getSize()._divideBy(2);
     // corrections for padding (scaled), adapted from
-    // https://github.com/Leaflet/Leaflet/blob/master/src/map/Map.js#L1490-L1508
+    // https://github.com/Leaflet/Leaflet/blob/v1.9.4/src/map/Map.js#L1490-L1508
     const topLeft = this._map
       .project(e.center, e.zoom)
       ._subtract(viewHalf)
@@ -512,18 +480,24 @@ export const MaptilerLayer = L.Layer.extend({
       ._round();
     const offset = this._map.project(this._map.getBounds().getNorthWest(), e.zoom)._subtract(topLeft);
 
-    L.DomUtil.setTransform(this._maptilerMap.getCanvas(), offset.subtract(this._offset), scale);
-  },
+    L.DomUtil.setTransform((this._maptilerMap as MapSDK).getCanvas(), offset.subtract(this._offset), scale);
+  }
 
-  _zoomStart: function () {
+  private _zoomStart() {
     this._zooming = true;
-  },
+  }
 
-  _zoomEnd: function () {
+  private _zoomEnd() {
+    const maptilerMap = this._maptilerMap;
+    // can be called from the transitionend frame after the layer was removed
+    if (!maptilerMap) {
+      return;
+    }
+
     const scale = this._map.getZoomScale(this._map.getZoom());
 
     L.DomUtil.setTransform(
-      this._maptilerMap.getCanvas(),
+      maptilerMap.getCanvas(),
       // https://github.com/mapbox/mapbox-gl-leaflet/pull/130
       new L.Point(0, 0),
       scale,
@@ -531,12 +505,13 @@ export const MaptilerLayer = L.Layer.extend({
 
     this._zooming = false;
     this._update();
-  },
+  }
 
-  _transitionEnd: function () {
-    L.Util.requestAnimFrame(() => {
+  private _transitionEnd() {
+    requestAnimationFrame(() => {
+      const maptilerMap = this._maptilerMap;
       // the layer may have been removed before this frame
-      if (!this._map || !this._maptilerMap) {
+      if (!this._map || !maptilerMap) {
         return;
       }
 
@@ -545,31 +520,25 @@ export const MaptilerLayer = L.Layer.extend({
       const offset = this._map.latLngToContainerPoint(this._map.getBounds().getNorthWest());
 
       // reset the scale and offset
-      L.DomUtil.setTransform(this._maptilerMap._actualCanvas, offset, 1);
+      L.DomUtil.setTransform(maptilerMap.getCanvas(), offset, 1);
 
       // enable panning once the gl map is ready again
-      this._maptilerMap.once(
-        "moveend",
-        L.Util.bind(() => {
-          this._zoomEnd();
-        }, this),
-      );
+      maptilerMap.once("moveend", () => {
+        this._zoomEnd();
+      });
 
       // update the map position
-      this._maptilerMap.jumpTo({
+      maptilerMap.jumpTo({
         center: center,
         zoom: zoom - 1,
       });
-    }, this);
-  },
+    });
+  }
 
-  // @ts-ignore
-  _resize: function (e) {
-    this._transitionEnd(e);
-  },
-}) as {
-  new (options: MaptilerLayerOptions): MaptilerLayerInterface;
-} & Omit<typeof L.Layer, "prototype">;
+  private _resize() {
+    this._transitionEnd();
+  }
+}
 
 /**
  * Factory function to instantiate a MaptilerLayer.

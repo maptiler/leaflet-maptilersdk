@@ -16,8 +16,8 @@
   </style>
 
   <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
 
   <!-- MapTiler SDK -->
   <script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
@@ -33,7 +33,7 @@
   <script type="module">
     import { getApiKey } from "./demo-utils.js";
 
-    const map = L.map('map').setView([42, 40], 4);
+    const map = new L.Map('map').setView([42, 40], 4);
 
     const apiKey = getApiKey();
 

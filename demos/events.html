@@ -16,8 +16,8 @@
   </style>
 
   <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
 
   <!-- MapTiler SDK -->
   <script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
@@ -32,9 +32,9 @@
   <script type="module">
     import { getApiKey } from "./demo-utils.js";
 
-    var leafletMap = L.map('map').setView([38.912753, -77.032194], 4);
+    var leafletMap = new L.Map('map').setView([38.912753, -77.032194], 4);
 
-    L.marker([38.912753, -77.032194])
+    new L.Marker([38.912753, -77.032194])
       .bindPopup("Hello <b>Leaflet GL</b>!<br>Whoa, it works!")
       .addTo(leafletMap)
       .openPopup();
@@ -85,11 +85,11 @@
 
     // now let's see on leaflet map events
     // SPOILER: they are works
-    leafletMap.on('mousemove', () => { console.log('LEAFLET mousemove') });
+    leafletMap.on('pointermove', () => { console.log('LEAFLET pointermove') });
     leafletMap.on('mouseenter', () => { console.log('LEAFLET mouseenter') });
-    leafletMap.on('mouseout', () => { console.log('LEAFLET mouseout') });
+    leafletMap.on('pointerout', () => { console.log('LEAFLET pointerout') });
     leafletMap.on('mouseleave', () => { console.log('LEAFLET mouseleave') });
-    leafletMap.on('mouseover', () => { console.log('LEAFLET mouseover') });
+    leafletMap.on('pointerover', () => { console.log('LEAFLET pointerover') });
   </script>
 </body>
 

@@ -16,8 +16,8 @@
   </style>
 
   <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
 
   <!-- MapTiler SDK -->
   <script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
@@ -33,22 +33,22 @@
   <script type="module">
     import { getApiKey } from "./demo-utils.js";
 
-    const map = L.map('map').setView([45.9767521, 7.6569418], 12);
+    const map = new L.Map('map').setView([45.9767521, 7.6569418], 12);
 
-    const LeafIcon = L.Icon.extend({
-      options: {
+    class LeafIcon extends L.Icon {
+      static defaultOptions = {
         shadowUrl: "leaf_shadow.png",
         iconSize: [38, 95],
         shadowSize: [50, 64],
         iconAnchor: [22, 94],
         shadowAnchor: [4, 62],
         popupAnchor: [-3, -76]
-      }
-    });
+      };
+    }
 
     const leafIcon = new LeafIcon({ iconUrl: "leaf_marker.png" });
 
-    L.marker([45.9767521, 7.6569418], { icon: leafIcon })
+    new L.Marker([45.9767521, 7.6569418], { icon: leafIcon })
       .addTo(map)
       .openPopup();
 

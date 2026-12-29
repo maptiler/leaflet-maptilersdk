@@ -16,8 +16,8 @@
   </style>
 
   <!-- Leaflet -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@2.0.0-beta.6/dist/leaflet-global.js"></script>
 
   <!-- MapTiler SDK -->
   <script src="https://cdn.maptiler.com/maptiler-sdk-js/v5.0.0/maptiler-sdk.umd.min.js"></script>
@@ -34,13 +34,13 @@
     import { getApiKey } from "./demo-utils.js";
 
     // Leaflet still requires to set the view,  but this is going to be superseded by the `geolocate: true` options
-    const map = L.map('map').setView([0, 0], 0);
+    const map = new L.Map('map').setView([0, 0], 0);
 
     const apiKey = getApiKey();
 
     const mtLayer = L.maptiler.maptilerLayer({
       apiKey,
-      style: L.maptiler.MapStyle.BASIC,
+      style: L.maptiler.MapStyle.BASE,
       geolocate: true,
     }).addTo(map);
 
