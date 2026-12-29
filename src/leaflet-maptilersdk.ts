@@ -199,6 +199,9 @@ export const MaptilerLayer = L.Layer.extend({
     const paneName = this.getPaneName();
     map.getPane(paneName)?.removeChild(this._container);
 
+    this._maptilerLink?.remove();
+    this._maptilerLink = null;
+
     this._maptilerMap.remove();
     this._maptilerMap = null;
   },
@@ -296,7 +299,8 @@ export const MaptilerLayer = L.Layer.extend({
       options.zoom = undefined;
     }
 
-    this._maptilerMap = new MapSDK(options);
+    const maptilerMap = new MapSDK(options);
+    this._maptilerMap = maptilerMap;
 
     this._maptilerMap.telemetry.registerModule(name, version);
 
@@ -324,6 +328,11 @@ export const MaptilerLayer = L.Layer.extend({
         // No tiles.json found (should not happen on maintained styles)
       }
 
+      // the layer may have been removed, or removed and added again, while tiles.json was loading
+      if (this._maptilerMap !== maptilerMap) {
+        return;
+      }
+
       if (tileJsonContent.logo || options.maptilerLogo) {
         const logoURL = tileJsonContent.logo ?? "https://api.maptiler.com/resources/logo.svg";
 
@@ -341,6 +350,7 @@ export const MaptilerLayer = L.Layer.extend({
         maptilerLogo.height = 30;
         maptilerLink.appendChild(maptilerLogo);
         this._map.getContainer().appendChild(maptilerLink);
+        this._maptilerLink = maptilerLink;
       }
     });
 

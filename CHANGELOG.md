@@ -4,6 +4,7 @@
 - Fix the MapTiler logo not being shown when the style's TileJSON asks for it (`@maptiler/sdk` v3.10.1 and later)
 - Fix `Cannot read properties of undefined (reading 'setCenter')` when the layer is added while the map view reaches beyond the north or south edge of the world, for example at a low zoom on a tall screen. The basemap stayed blank. Fixes [#35](https://github.com/maptiler/leaflet-maptilersdk/issues/35)
 - Fix `Cannot read properties of null (reading 'containerPointToLayerPoint')` and `(reading 'getZoom')` when the layer is removed right after the map moved, zoomed or was resized. Fixes [#39](https://github.com/maptiler/leaflet-maptilersdk/issues/39) and [#44](https://github.com/maptiler/leaflet-maptilersdk/issues/44)
+- Remove the MapTiler logo together with the layer, so it no longer stays on the map or shows twice when the layer is added again, and no longer throws when the layer is removed while the logo loads
 
 ## 4.1.1
 - Constrain maxbounds on Leaflet to those of MapLibre / Maptiler ensure layers are reconclied in terms of position properly. Fixes [30](https://github.com/maptiler/leaflet-maptilersdk/issues/30)
